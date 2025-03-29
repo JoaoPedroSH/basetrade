@@ -1,10 +1,12 @@
+
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
-import { HomeIcon, BarChart3, LineChart, PieChart, BellIcon, Settings } from "lucide-react";
+import { HomeIcon, BarChart3, LineChart, Settings, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useNavigate } from "react-router-dom";
+import { useToast } from "@/hooks/use-toast";
 
 const menuItems = [
   {
@@ -23,11 +25,6 @@ const menuItems = [
     href: "/operations",
   },
   {
-    title: "Relatórios",
-    icon: <PieChart className="h-5 w-5" />,
-    href: "/reports",
-  },
-  {
     title: "Configurações",
     icon: <Settings className="h-5 w-5" />,
     href: "/settings",
@@ -38,6 +35,18 @@ export function Sidebar() {
   const location = useLocation();
   const [isExpanded, setIsExpanded] = useState(false);
   const isMobile = useIsMobile();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const handleLogout = () => {
+    localStorage.removeItem("isAuthenticated");
+    toast({
+      title: "Logout realizado",
+      description: "Você foi desconectado com sucesso",
+    });
+    navigate("/login");
+    window.dispatchEvent(new Event("storage"));
+  };
 
   return (
     <div
@@ -86,10 +95,28 @@ export function Sidebar() {
           <Button
             variant="ghost"
             size="icon"
-            className="w-full h-12 rounded-md"
+            className="w-full flex items-center justify-center h-12 rounded-md hover:bg-destructive/10 hover:text-destructive"
+            onClick={handleLogout}
+            title="Sair"
+          >
+            <LogOut className="h-5 w-5" />
+            {isExpanded && !isMobile && (
+              <span className="ml-3">Sair</span>
+            )}
+          </Button>
+          
+          <Button
+            variant="ghost"
+            size="icon"
+            className="mt-2 w-full h-12 rounded-md"
             onClick={() => setIsExpanded(!isExpanded)}
           >
-            <BellIcon className="h-5 w-5" />
+            <div className="w-5 h-5 flex items-center justify-center">
+              {isExpanded ? "«" : "»"}
+            </div>
+            {isExpanded && !isMobile && (
+              <span className="ml-3">Recolher</span>
+            )}
           </Button>
         </div>
       </div>

@@ -25,11 +25,19 @@ export default function Login() {
     // Mock login - in a real app, you would call an API
     setTimeout(() => {
       if (email === "demo@example.com" && password === "password") {
+        // Define o estado de autenticação no localStorage
+        localStorage.setItem("isAuthenticated", "true");
+        
         toast({
           title: "Login bem-sucedido",
           description: "Bem-vindo de volta ao TradingAI",
         });
+        
+        // Redireciona para o dashboard
         navigate("/");
+        
+        // Força a atualização da página para que o App.tsx detecte a mudança no localStorage
+        window.dispatchEvent(new Event("storage"));
       } else {
         setError("Credenciais inválidas. Use demo@example.com / password");
       }

@@ -12,6 +12,7 @@ import Operations from "./pages/Operations";
 import StrategyReports from "./pages/StrategyReports";
 import Settings from "./pages/Settings";
 import Login from "./pages/Login";
+import SignUp from "./pages/SignUp";
 
 const queryClient = new QueryClient();
 
@@ -33,18 +34,6 @@ const App = () => {
     return () => window.removeEventListener("storage", checkAuth);
   }, []);
   
-  // Function to simulate login
-  const login = () => {
-    localStorage.setItem("isAuthenticated", "true");
-    setIsAuthenticated(true);
-  };
-  
-  // Function to simulate logout
-  const logout = () => {
-    localStorage.removeItem("isAuthenticated");
-    setIsAuthenticated(false);
-  };
-  
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -53,7 +42,8 @@ const App = () => {
         <BrowserRouter>
           <Routes>
             {/* Public routes */}
-            <Route path="/login" element={<Login />} />
+            <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/" />} />
+            <Route path="/signup" element={!isAuthenticated ? <SignUp /> : <Navigate to="/" />} />
             
             {/* Protected routes */}
             <Route 
