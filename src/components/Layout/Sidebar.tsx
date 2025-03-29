@@ -1,90 +1,99 @@
 
-import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { 
-  BarChart3, 
-  LineChart, 
-  Settings, 
-  AlertCircle, 
-  CalendarDays, 
-  Activity,
-  BookOpen,
-  Users,
-  BrainCircuit,
-  Menu,
-  ChevronRight,
-  Home,
-  LayoutDashboard,
-  FileText,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { Link, useLocation } from "react-router-dom";
+import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { HomeIcon, BarChart3, LineChart, PieChart, BellIcon, Settings } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { useMobile } from "@/hooks/use-mobile";
 
-type SidebarItem = {
-  name: string;
-  href: string;
-  icon: React.ElementType;
-};
-
-const menuItems: SidebarItem[] = [
-  { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-  { name: 'Estratégias', href: '/strategies', icon: BrainCircuit },
-  { name: 'Operações', href: '/operations', icon: Activity },
-  { name: 'Relatórios', href: '/reports', icon: FileText },
-  { name: 'Trading', href: '/trading', icon: LineChart },
-  { name: 'Calendário', href: '/calendar', icon: CalendarDays },
-  { name: 'Backtesting', href: '/backtesting', icon: BookOpen },
-  { name: 'Análise', href: '/analysis', icon: BarChart3 },
-  { name: 'Comunidade', href: '/community', icon: Users },
-  { name: 'Alertas', href: '/alerts', icon: AlertCircle },
-  { name: 'Configurações', href: '/settings', icon: Settings },
+const menuItems = [
+  {
+    title: "Dashboard",
+    icon: <HomeIcon className="h-5 w-5" />,
+    href: "/",
+  },
+  {
+    title: "Estratégias",
+    icon: <BarChart3 className="h-5 w-5" />,
+    href: "/strategies",
+  },
+  {
+    title: "Operações",
+    icon: <LineChart className="h-5 w-5" />,
+    href: "/operations",
+  },
+  {
+    title: "Relatórios",
+    icon: <PieChart className="h-5 w-5" />,
+    href: "/reports",
+  },
+  {
+    title: "Configurações",
+    icon: <Settings className="h-5 w-5" />,
+    href: "/settings",
+  },
 ];
 
 export function Sidebar() {
-  const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
-  
+  const [isExpanded, setIsExpanded] = useState(false);
+  const isMobile = useMobile();
+
   return (
-    <div className={cn(
-      "fixed h-full z-40 bg-sidebar transition-all duration-300 ease-in-out shadow-lg",
-      collapsed ? "w-16" : "w-64"
-    )}>
-      <div className="flex h-16 items-center px-4 border-b border-sidebar-border">
-        {!collapsed && (
-          <h1 className="text-xl font-bold text-sidebar-foreground">
-            QuantiVision
-          </h1>
-        )}
-        <Button 
-          onClick={() => setCollapsed(!collapsed)} 
-          variant="ghost" 
-          size="icon"
-          className={cn(
-            "text-sidebar-foreground ml-auto", 
-            collapsed && "mx-auto"
-          )}
-        >
-          {collapsed ? <ChevronRight size={18} /> : <Menu size={18} />}
-        </Button>
-      </div>
-      
-      <nav className="mt-4 px-2 space-y-1">
-        {menuItems.map((item) => (
-          <Link
-            key={item.name}
-            to={item.href}
-            className={cn(
-              "flex items-center px-3 py-2.5 text-sm font-medium rounded-md transition-colors",
-              "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-              "text-sidebar-foreground",
-              location.pathname === item.href && "bg-sidebar-accent text-primary"
+    <div
+      className={cn(
+        "fixed top-0 left-0 h-screen bg-card border-r text-card-foreground z-40 transition-all duration-300 ease-in-out",
+        isExpanded && !isMobile ? "w-64" : "w-16"
+      )}
+    >
+      <div className="flex flex-col h-full">
+        <div className="flex items-center justify-center h-14 border-b">
+          <Link to="/" className="flex items-center gap-2">
+            <div className="flex items-center justify-center w-10 h-10 rounded-md bg-primary/10">
+              <LineChart className="h-5 w-5 text-primary" />
+            </div>
+            {isExpanded && !isMobile && (
+              <span className="text-lg font-bold">TradingAI</span>
             )}
-          >
-            <item.icon size={20} className={cn("flex-shrink-0", !collapsed && "mr-3")} />
-            {!collapsed && <span>{item.name}</span>}
           </Link>
-        ))}
-      </nav>
+        </div>
+
+        <div className="flex-1 py-4 overflow-y-auto">
+          <nav className="px-2 space-y-1">
+            {menuItems.map((item) => (
+              <Link
+                key={item.href}
+                to={item.href}
+                className={cn(
+                  "flex items-center px-2 py-2 rounded-md text-sm font-medium transition-colors",
+                  location.pathname === item.href
+                    ? "bg-primary text-primary-foreground"
+                    : "text-foreground hover:bg-muted"
+                )}
+              >
+                <div className="flex items-center justify-center w-8 h-8">
+                  {item.icon}
+                </div>
+                {isExpanded && !isMobile && (
+                  <span className="ml-3">{item.title}</span>
+                )}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <div className="p-2 border-t">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-full h-12 rounded-md"
+            onClick={() => setIsExpanded(!isExpanded)}
+          >
+            <BellIcon className="h-5 w-5" />
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

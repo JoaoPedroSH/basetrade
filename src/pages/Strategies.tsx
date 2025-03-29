@@ -3,16 +3,19 @@ import { useState } from 'react';
 import { MainLayout } from '@/components/Layout/MainLayout';
 import { StrategyCard } from '@/components/Strategies/StrategyCard';
 import { Strategy } from '@/lib/types';
-import { mockStrategies } from '@/lib/mock-data';
+import { mockStrategies, mockChartData } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
 import { Plus, Filter, SortDesc, BrainCircuit } from 'lucide-react';
 import { CreateStrategyModal } from '@/components/Modals/CreateStrategyModal';
 import { StrategyDetail } from '@/components/Strategies/StrategyDetail';
+import { EnhancedTradingChart } from '@/components/Trading/EnhancedTradingChart';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const Strategies = () => {
   const [strategies, setStrategies] = useState<Strategy[]>(mockStrategies);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [selectedStrategy, setSelectedStrategy] = useState<Strategy | null>(null);
+  const [activeTab, setActiveTab] = useState('details');
 
   const handleCreateStrategy = (newStrategy: Strategy) => {
     setStrategies([newStrategy, ...strategies]);
@@ -57,7 +60,47 @@ const Strategies = () => {
           
           <div className="md:col-span-2">
             {selectedStrategy ? (
-              <StrategyDetail strategy={selectedStrategy} />
+              <div className="space-y-4">
+                <Tabs defaultValue="details" onValueChange={setActiveTab}>
+                  <TabsList className="w-full">
+                    <TabsTrigger value="details" className="flex-1">Detalhes</TabsTrigger>
+                    <TabsTrigger value="chart" className="flex-1">Gráfico</TabsTrigger>
+                    <TabsTrigger value="ai" className="flex-1">Análise IA</TabsTrigger>
+                  </TabsList>
+                  
+                  <TabsContent value="details">
+                    <StrategyDetail strategy={selectedStrategy} />
+                  </TabsContent>
+                  
+                  <TabsContent value="chart">
+                    <EnhancedTradingChart 
+                      data={mockChartData} 
+                      symbol={selectedStrategy.assets[0] || "BTCUSDT"} 
+                      name="Bitcoin / USDT" 
+                      onTimeframeChange={(tf) => console.log(`Timeframe changed to ${tf}`)}
+                    />
+                  </TabsContent>
+                  
+                  <TabsContent value="ai">
+                    <div className="bg-card p-6 rounded-lg border">
+                      <div className="flex flex-col items-center justify-center space-y-4 py-8">
+                        <BrainCircuit className="h-16 w-16 text-primary/50" />
+                        <h3 className="text-xl font-semibold">Análise Inteligente</h3>
+                        <p className="text-center text-muted-foreground max-w-md">
+                          A análise detalhada da IA está disponível para esta estratégia no painel do gráfico. 
+                          Utilize o botão de IA no gráfico para obter insights em tempo real.
+                        </p>
+                        <Button
+                          onClick={() => setActiveTab('chart')}
+                          className="mt-4"
+                        >
+                          Ver Gráfico com Análise
+                        </Button>
+                      </div>
+                    </div>
+                  </TabsContent>
+                </Tabs>
+              </div>
             ) : (
               <div className="flex h-full items-center justify-center rounded-lg border border-dashed p-8 text-center">
                 <div className="mx-auto flex max-w-[420px] flex-col items-center justify-center text-center">

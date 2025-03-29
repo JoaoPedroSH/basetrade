@@ -1,124 +1,73 @@
 
-import { useState } from 'react';
-import { MainLayout } from '@/components/Layout/MainLayout';
-import { PerformanceCard } from '@/components/Dashboard/PerformanceCard';
-import { MarketOverview } from '@/components/Dashboard/MarketOverview';
-import { OpenPositions } from '@/components/Dashboard/OpenPositions';
-import { EconomicCalendar } from '@/components/Dashboard/EconomicCalendar';
-import { StrategyList } from '@/components/Dashboard/StrategyList';
-import { TradingChart } from '@/components/Trading/TradingChart';
-import { CreateStrategyModal } from '@/components/Modals/CreateStrategyModal';
-import { CreateAlertModal } from '@/components/Modals/CreateAlertModal';
-import { CreateTradeModal } from '@/components/Modals/CreateTradeModal';
-import { Button } from '@/components/ui/button';
-import { PlusCircle, LineChart, Bell } from 'lucide-react';
-import { mockAssets, mockTrades, mockEconomicEvents, mockStrategies, mockAlerts, mockBacktestResult, mockBTCChartData } from '@/lib/mock-data';
-import { Trade, Alert, Strategy } from '@/lib/types';
-import { toast } from '@/hooks/use-toast';
+import { useState } from "react";
+import { MainLayout } from "@/components/Layout/MainLayout";
+import { MarketOverview } from "@/components/Dashboard/MarketOverview";
+import { PerformanceCard } from "@/components/Dashboard/PerformanceCard";
+import { OpenPositions } from "@/components/Dashboard/OpenPositions";
+import { EconomicCalendar } from "@/components/Dashboard/EconomicCalendar";
+import { StrategyList } from "@/components/Dashboard/StrategyList";
+import { EnhancedTradingChart } from "@/components/Trading/EnhancedTradingChart";
+import { Strategy } from "@/lib/types";
+import { mockStrategies, mockBacktestResults, mockChartData } from "@/lib/mock-data";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CreateStrategyModal } from "@/components/Modals/CreateStrategyModal";
 
 const Index = () => {
-  // State for modal visibility
-  const [isStrategyModalOpen, setIsStrategyModalOpen] = useState(false);
-  const [isAlertModalOpen, setIsAlertModalOpen] = useState(false);
-  const [isTradeModalOpen, setIsTradeModalOpen] = useState(false);
-  
-  // State for data
-  const [trades, setTrades] = useState<Trade[]>(mockTrades);
-  const [alerts, setAlerts] = useState<Alert[]>(mockAlerts);
-  const [strategies, setStrategies] = useState<Strategy[]>(mockStrategies);
-  
-  // Handlers for creating new items
-  const handleCreateStrategy = (strategy: Strategy) => {
-    setStrategies([strategy, ...strategies]);
-  };
-  
-  const handleCreateAlert = (alert: Alert) => {
-    setAlerts([alert, ...alerts]);
-  };
-  
-  const handleCreateTrade = (trade: Trade) => {
-    setTrades([trade, ...trades]);
-  };
-  
+  const [strategies] = useState<Strategy[]>(mockStrategies);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [selectedAsset] = useState({
+    symbol: "BTCUSDT",
+    name: "Bitcoin / USDT",
+  });
+
   return (
     <MainLayout>
-      <div className="flex flex-col space-y-6">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <h1 className="text-2xl font-bold">Dashboard</h1>
-          <div className="flex space-x-2">
-            <Button 
-              variant="outline" 
-              onClick={() => setIsAlertModalOpen(true)}
-              className="flex gap-2 items-center"
-            >
-              <Bell className="h-4 w-4" />
-              Novo Alerta
-            </Button>
-            <Button 
-              variant="outline" 
-              onClick={() => setIsTradeModalOpen(true)}
-              className="flex gap-2 items-center"
-            >
-              <LineChart className="h-4 w-4" />
-              Nova Operação
-            </Button>
-            <Button 
-              onClick={() => setIsStrategyModalOpen(true)}
-              className="flex gap-2 items-center"
-            >
-              <PlusCircle className="h-4 w-4" />
-              Nova Estratégia
-            </Button>
-          </div>
-        </div>
-        
-        {/* Trading Chart */}
-        <TradingChart 
-          data={mockBTCChartData} 
-          symbol="BTCUSD" 
-          name="Bitcoin"
-        />
-        
-        {/* Dashboard Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2">
-            <PerformanceCard performanceData={mockBacktestResult} />
-          </div>
-          <div>
-            <MarketOverview assets={mockAssets} />
-          </div>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <OpenPositions trades={trades} />
-          <StrategyList 
-            strategies={strategies} 
-            onNewStrategy={() => setIsStrategyModalOpen(true)} 
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="md:col-span-2">
+          <EnhancedTradingChart 
+            data={mockChartData} 
+            symbol={selectedAsset.symbol} 
+            name={selectedAsset.name}
           />
         </div>
-        
-        <div>
-          <EconomicCalendar events={mockEconomicEvents} />
+        <div className="md:col-span-1">
+          <StrategyList 
+            strategies={strategies} 
+            onNewStrategy={() => setIsCreateModalOpen(true)} 
+          />
+        </div>
+
+        <div className="md:col-span-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <PerformanceCard performanceData={mockBacktestResults[0]} />
+            <OpenPositions />
+          </div>
+        </div>
+        <div className="md:col-span-1">
+          <Card className="h-full">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-medium">
+                Próximos Eventos Econômicos
+              </CardTitle>
+              <CardDescription>
+                Eventos que podem impactar o mercado
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="px-2">
+              <EconomicCalendar />
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="md:col-span-3">
+          <MarketOverview />
         </div>
       </div>
-      
-      {/* Modals */}
-      <CreateStrategyModal 
-        isOpen={isStrategyModalOpen} 
-        onClose={() => setIsStrategyModalOpen(false)} 
-        onCreateStrategy={handleCreateStrategy}
-      />
-      
-      <CreateAlertModal 
-        isOpen={isAlertModalOpen} 
-        onClose={() => setIsAlertModalOpen(false)} 
-        onCreateAlert={handleCreateAlert}
-      />
-      
-      <CreateTradeModal 
-        isOpen={isTradeModalOpen} 
-        onClose={() => setIsTradeModalOpen(false)} 
-        onCreateTrade={handleCreateTrade}
+
+      <CreateStrategyModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onCreateStrategy={() => {}}
       />
     </MainLayout>
   );
