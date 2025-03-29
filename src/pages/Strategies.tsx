@@ -5,7 +5,7 @@ import { StrategyCard } from '@/components/Strategies/StrategyCard';
 import { Strategy } from '@/lib/types';
 import { mockStrategies } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
-import { Plus, Filter, SortDesc } from 'lucide-react';
+import { Plus, Filter, SortDesc, BrainCircuit } from 'lucide-react';
 import { CreateStrategyModal } from '@/components/Modals/CreateStrategyModal';
 import { StrategyDetail } from '@/components/Strategies/StrategyDetail';
 

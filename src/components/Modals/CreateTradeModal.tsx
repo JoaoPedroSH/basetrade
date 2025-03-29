@@ -25,9 +25,10 @@ interface CreateTradeModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreateTrade: (trade: any) => void;
+  strategyId?: string; // Added strategyId as an optional prop
 }
 
-export function CreateTradeModal({ isOpen, onClose, onCreateTrade }: CreateTradeModalProps) {
+export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }: CreateTradeModalProps) {
   const { toast } = useToast();
   const [formData, setFormData] = useState({
     assetId: '',
@@ -42,7 +43,7 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade }: CreateTrade
     useTakeProfit: true,
     takeProfitPercentage: 3,
     takeProfitPrice: 0,
-    strategyId: '',
+    strategyId: strategyId || '', // Initialize with the passed strategyId
   });
   
   const handleInputChange = (field: string, value: any) => {
@@ -149,7 +150,7 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade }: CreateTrade
       useTakeProfit: true,
       takeProfitPercentage: 3,
       takeProfitPrice: 0,
-      strategyId: '',
+      strategyId: strategyId || '', // Reset with the original strategyId if provided
     });
     onClose();
   };
