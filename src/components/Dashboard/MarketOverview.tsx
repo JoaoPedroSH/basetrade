@@ -16,7 +16,7 @@ export function MarketOverview({ assets }: MarketOverviewProps) {
       </CardHeader>
       <CardContent className="px-2">
         <div className="space-y-1">
-          {assets.map((asset) => (
+          {assets && assets.map((asset) => (
             <div 
               key={asset.id}
               className="flex items-center justify-between py-2 px-3 hover:bg-muted/50 rounded-md cursor-pointer"

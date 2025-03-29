@@ -1,9 +1,8 @@
-
 import { useState } from 'react';
 import { MainLayout } from '@/components/Layout/MainLayout';
 import { StrategyCard } from '@/components/Strategies/StrategyCard';
 import { Strategy } from '@/lib/types';
-import { mockStrategies, mockChartData } from '@/lib/mock-data';
+import { mockStrategies, mockBTCChartData } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
 import { Plus, Filter, SortDesc, BrainCircuit } from 'lucide-react';
 import { CreateStrategyModal } from '@/components/Modals/CreateStrategyModal';
@@ -74,7 +73,7 @@ const Strategies = () => {
                   
                   <TabsContent value="chart">
                     <EnhancedTradingChart 
-                      data={mockChartData} 
+                      data={mockBTCChartData} 
                       symbol={selectedStrategy.assets[0] || "BTCUSDT"} 
                       name="Bitcoin / USDT" 
                       onTimeframeChange={(tf) => console.log(`Timeframe changed to ${tf}`)}

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
@@ -49,25 +48,21 @@ export function EnhancedTradingChart({
   const [activeTab, setActiveTab] = useState('price');
   const [showSidebar, setShowSidebar] = useState(true);
   
-  // Mock price movement effect
   const [currentPrice, setCurrentPrice] = useState(data[data.length - 1]?.close || 0);
   const [priceChange, setPriceChange] = useState(0);
   
-  // Mock indicators data
   const [indicatorData] = useState([
     { name: 'RSI', value: 63, color: 'hsl(var(--primary))' },
     { name: 'MACD', value: 'Bullish', color: 'hsl(var(--success))' },
     { name: 'Bollinger', value: 'Upper', color: 'hsl(var(--warning))' },
   ]);
   
-  // Mock support/resistance levels
   const [levels] = useState([
     { price: 51200, type: 'support', strength: 'strong' },
     { price: 53000, type: 'resistance', strength: 'medium' },
     { price: 49800, type: 'support', strength: 'weak' },
   ]);
   
-  // Mock AI insights
   const [aiInsights] = useState([
     {
       text: "Divergência de RSI detectada no timeframe de 4h",
@@ -88,7 +83,6 @@ export function EnhancedTradingChart({
   
   useEffect(() => {
     const interval = setInterval(() => {
-      // Random price change with slight bias
       const change = (Math.random() - 0.48) * 50;
       const newPrice = Number((currentPrice + change).toFixed(2));
       
@@ -123,7 +117,6 @@ export function EnhancedTradingChart({
     }));
   };
   
-  // Mock RSI data
   const generateRsiData = (data: ChartData[]) => {
     return data.map((item, index) => ({
       time: new Date(item.time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
@@ -131,7 +124,6 @@ export function EnhancedTradingChart({
     }));
   };
   
-  // Mock MACD data
   const generateMacdData = (data: ChartData[]) => {
     return data.map((item, index) => ({
       time: new Date(item.time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
@@ -318,7 +310,6 @@ export function EnhancedTradingChart({
                           fill="url(#colorPrice)" 
                         />
                         
-                        {/* Support and resistance lines */}
                         {levels.map((level, index) => (
                           <ReferenceLine 
                             key={index} 
@@ -460,8 +451,7 @@ export function EnhancedTradingChart({
                       />
                       <Bar
                         dataKey="histogram"
-                        fill={(data: any) => (data.histogram >= 0 ? "#22c55e" : "#ef4444")}
-                        radius={[2, 2, 0, 0]}
+                        fill={(data) => data.histogram >= 0 ? "#22c55e" : "#ef4444"}
                       />
                     </LineChart>
                   </ResponsiveContainer>

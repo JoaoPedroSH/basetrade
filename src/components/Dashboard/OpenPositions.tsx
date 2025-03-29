@@ -1,48 +1,44 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Trade } from "@/lib/types";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Trade } from "@/lib/types";
-import { Button } from "@/components/ui/button";
 
-interface OpenPositionsProps {
+export interface OpenPositionsProps {
   trades: Trade[];
 }
 
-export function OpenPositions({ trades }: OpenPositionsProps) {
+export function OpenPositions({ trades = [] }: OpenPositionsProps) {
+  // Filter open trades
   const openTrades = trades.filter(trade => trade.status === 'open');
   
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2 flex flex-row items-center justify-between">
-        <CardTitle className="text-base font-medium">Posições Abertas</CardTitle>
-        <Button variant="outline" size="sm" className="h-7">Ver Todas</Button>
+    <Card>
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base font-medium">Operações Abertas</CardTitle>
       </CardHeader>
-      <CardContent className="px-2">
-        {openTrades.length === 0 ? (
-          <div className="flex justify-center items-center h-32 text-muted-foreground">
-            Nenhuma posição aberta no momento
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {openTrades.map((trade) => (
+      <CardContent>
+        <div className="space-y-2">
+          {openTrades.length > 0 ? (
+            openTrades.map((trade) => (
               <div 
                 key={trade.id}
-                className="flex items-center justify-between py-2 px-3 hover:bg-muted/50 rounded-md"
+                className="flex justify-between items-center p-2 rounded-md hover:bg-muted/50 cursor-pointer"
               >
-                <div className="flex flex-col">
-                  <div className="flex items-center">
+                <div className="flex items-center gap-3">
+                  <Badge 
+                    variant={trade.position === 'long' ? 'default' : 'destructive'}
+                    className="uppercase text-xs font-semibold"
+                  >
+                    {trade.position}
+                  </Badge>
+                  <div className="flex flex-col">
                     <span className="font-medium">{trade.asset.symbol}</span>
-                    <span className={cn(
-                      "ml-2 px-1.5 py-0.5 rounded text-xs font-medium",
-                      trade.position === 'long' ? "bg-green-500/20 text-green-500" : "bg-red-500/20 text-red-500"
-                    )}>
-                      {trade.position === 'long' ? 'COMPRA' : 'VENDA'}
+                    <span className="text-xs text-muted-foreground">
+                      Entrada: {trade.entryPrice.toLocaleString('pt-BR')}
                     </span>
                   </div>
-                  <span className="text-xs text-muted-foreground">
-                    Entrada: {trade.entryPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                  </span>
                 </div>
                 <div className="flex flex-col items-end">
                   <div 
@@ -56,23 +52,28 @@ export function OpenPositions({ trades }: OpenPositionsProps) {
                     ) : (
                       <ArrowDownRight className="h-3 w-3 mr-1" />
                     )}
-                    {Math.abs(trade.pnlPercentage).toFixed(2)}%
-                  </div>
-                  <span className={cn(
-                    "text-xs",
-                    trade.pnl > 0 ? "text-profit" : "text-loss"
-                  )}>
-                    {trade.pnl > 0 ? '+' : ''}
-                    {trade.pnl.toLocaleString('pt-BR', { 
-                      style: 'currency', 
-                      currency: 'BRL' 
+                    {trade.pnl.toLocaleString('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL',
                     })}
+                  </div>
+                  <span 
+                    className={cn(
+                      "text-xs",
+                      trade.pnlPercentage > 0 ? "text-profit" : "text-loss" 
+                    )}
+                  >
+                    {trade.pnlPercentage.toFixed(2)}%
                   </span>
                 </div>
               </div>
-            ))}
-          </div>
-        )}
+            ))
+          ) : (
+            <div className="flex flex-col items-center justify-center py-6 text-center">
+              <p className="text-muted-foreground">Nenhuma operação aberta</p>
+            </div>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

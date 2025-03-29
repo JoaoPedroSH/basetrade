@@ -1,11 +1,10 @@
-
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { HomeIcon, BarChart3, LineChart, PieChart, BellIcon, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { useMobile } from "@/hooks/use-mobile";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const menuItems = [
   {
@@ -38,7 +37,7 @@ const menuItems = [
 export function Sidebar() {
   const location = useLocation();
   const [isExpanded, setIsExpanded] = useState(false);
-  const isMobile = useMobile();
+  const isMobile = useIsMobile();
 
   return (
     <div

@@ -8,7 +8,7 @@ import { EconomicCalendar } from "@/components/Dashboard/EconomicCalendar";
 import { StrategyList } from "@/components/Dashboard/StrategyList";
 import { EnhancedTradingChart } from "@/components/Trading/EnhancedTradingChart";
 import { Strategy } from "@/lib/types";
-import { mockStrategies, mockBacktestResults, mockChartData } from "@/lib/mock-data";
+import { mockStrategies, mockBacktestResult, mockBTCChartData, mockAssets, mockTrades, mockEconomicEvents } from "@/lib/mock-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CreateStrategyModal } from "@/components/Modals/CreateStrategyModal";
 
@@ -25,7 +25,7 @@ const Index = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-2">
           <EnhancedTradingChart 
-            data={mockChartData} 
+            data={mockBTCChartData} 
             symbol={selectedAsset.symbol} 
             name={selectedAsset.name}
           />
@@ -39,8 +39,8 @@ const Index = () => {
 
         <div className="md:col-span-2">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <PerformanceCard performanceData={mockBacktestResults[0]} />
-            <OpenPositions />
+            <PerformanceCard performanceData={mockBacktestResult} />
+            <OpenPositions trades={mockTrades} />
           </div>
         </div>
         <div className="md:col-span-1">
@@ -54,13 +54,13 @@ const Index = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="px-2">
-              <EconomicCalendar />
+              <EconomicCalendar events={mockEconomicEvents} />
             </CardContent>
           </Card>
         </div>
 
         <div className="md:col-span-3">
-          <MarketOverview />
+          <MarketOverview assets={mockAssets} />
         </div>
       </div>
 
