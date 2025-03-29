@@ -11,11 +11,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DatePickerWithRange } from '@/components/Operations/DatePickerWithRange';
 import { Badge } from '@/components/ui/badge';
+import { DateRange } from 'react-day-picker';
 
 const StrategyReports = () => {
   const [isTradeModalOpen, setIsTradeModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("operations");
-  const [date, setDate] = useState<{ from: Date | undefined; to: Date | undefined }>({
+  const [date, setDate] = useState<DateRange | undefined>({
     from: undefined,
     to: undefined,
   });

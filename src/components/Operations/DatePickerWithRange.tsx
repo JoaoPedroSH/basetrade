@@ -15,7 +15,7 @@ import {
 
 interface DatePickerWithRangeProps {
   date: DateRange | undefined;
-  setDate: (date: DateRange) => void;
+  setDate: (date: DateRange | undefined) => void;
 }
 
 export function DatePickerWithRange({
@@ -58,6 +58,7 @@ export function DatePickerWithRange({
             onSelect={setDate}
             numberOfMonths={2}
             locale={ptBR}
+            className="pointer-events-auto"
           />
         </PopoverContent>
       </Popover>
