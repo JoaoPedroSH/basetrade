@@ -1,0 +1,78 @@
+
+import { Strategy } from '@/lib/types';
+import { ArrowUpRight, ArrowDownRight, Cpu, Play, Pause } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+
+interface StrategyCardProps {
+  strategy: Strategy;
+  isSelected?: boolean;
+  onClick?: () => void;
+}
+
+export function StrategyCard({ strategy, isSelected = false, onClick }: StrategyCardProps) {
+  const [isRunning, setIsRunning] = useState(true);
+
+  return (
+    <div 
+      className={cn(
+        "relative rounded-lg border border-border p-4 hover:border-primary/50 cursor-pointer transition-all",
+        isSelected && "border-primary border-2"
+      )}
+      onClick={onClick}
+    >
+      <div className="absolute right-3 top-3">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="h-7 w-7 text-muted-foreground"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsRunning(!isRunning);
+          }}
+        >
+          {isRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+        </Button>
+      </div>
+
+      <div className="flex items-start space-x-3">
+        <div className="bg-primary/10 p-2 rounded-md mt-0.5">
+          <Cpu className="h-5 w-5 text-primary" />
+        </div>
+        <div className="flex flex-col">
+          <span className="font-medium">{strategy.name}</span>
+          <span className="text-xs text-muted-foreground line-clamp-1">{strategy.assets.join(', ')} • {strategy.timeframe}</span>
+        </div>
+      </div>
+
+      {strategy.performance && (
+        <div className="mt-3 flex justify-between items-center text-xs">
+          <div className="flex items-center">
+            <div className={cn(
+              "h-2 w-2 rounded-full mr-2",
+              isRunning ? "bg-green-500" : "bg-yellow-500"
+            )} />
+            <span className="text-muted-foreground">
+              {isRunning ? "Executando" : "Pausado"}
+            </span>
+          </div>
+          
+          <div 
+            className={cn(
+              "flex items-center",
+              strategy.performance.winRate > 50 ? "text-profit" : "text-loss"
+            )}
+          >
+            {strategy.performance.winRate > 50 ? (
+              <ArrowUpRight className="h-3 w-3 mr-1" />
+            ) : (
+              <ArrowDownRight className="h-3 w-3 mr-1" />
+            )}
+            Win rate: {strategy.performance.winRate}%
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

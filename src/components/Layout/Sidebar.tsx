@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { 
   BarChart3, 
   LineChart, 
@@ -13,6 +13,8 @@ import {
   BrainCircuit,
   Menu,
   ChevronRight,
+  Home,
+  LayoutDashboard,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -24,12 +26,13 @@ type SidebarItem = {
 };
 
 const menuItems: SidebarItem[] = [
-  { name: 'Dashboard', href: '/', icon: BarChart3 },
+  { name: 'Dashboard', href: '/', icon: LayoutDashboard },
   { name: 'Estratégias', href: '/strategies', icon: BrainCircuit },
+  { name: 'Operações', href: '/operations', icon: Activity },
   { name: 'Trading', href: '/trading', icon: LineChart },
   { name: 'Calendário', href: '/calendar', icon: CalendarDays },
-  { name: 'Posições', href: '/positions', icon: Activity },
   { name: 'Backtesting', href: '/backtesting', icon: BookOpen },
+  { name: 'Análise', href: '/analysis', icon: BarChart3 },
   { name: 'Comunidade', href: '/community', icon: Users },
   { name: 'Alertas', href: '/alerts', icon: AlertCircle },
   { name: 'Configurações', href: '/settings', icon: Settings },
@@ -37,6 +40,7 @@ const menuItems: SidebarItem[] = [
 
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
+  const location = useLocation();
   
   return (
     <div className={cn(
@@ -71,7 +75,7 @@ export function Sidebar() {
               "flex items-center px-3 py-2.5 text-sm font-medium rounded-md transition-colors",
               "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
               "text-sidebar-foreground",
-              window.location.pathname === item.href && "bg-sidebar-accent text-primary"
+              location.pathname === item.href && "bg-sidebar-accent text-primary"
             )}
           >
             <item.icon size={20} className={cn("flex-shrink-0", !collapsed && "mr-3")} />
