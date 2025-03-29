@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -341,7 +342,7 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
                 <SelectValue placeholder="Selecione uma estratégia" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Nenhuma</SelectItem>
+                <SelectItem value="none">Nenhuma</SelectItem>
                 {mockStrategies && mockStrategies.map((strategy) => (
                   <SelectItem key={strategy.id} value={strategy.id}>
                     {strategy.name}
