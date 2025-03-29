@@ -180,7 +180,7 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
                   <CommandInput placeholder="Buscar ativo..." className="h-9" />
                   <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
                   <CommandGroup>
-                    {mockAssets && mockAssets.map((asset) => (
+                    {mockAssets && mockAssets.length > 0 ? mockAssets.map((asset) => (
                       <CommandItem
                         key={asset.id}
                         onSelect={() => handleSelectAsset(asset.id)}
@@ -188,7 +188,9 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
                         <span className="font-medium">{asset.symbol}</span>
                         <span className="ml-2 text-muted-foreground text-sm">{asset.name}</span>
                       </CommandItem>
-                    ))}
+                    )) : (
+                      <CommandItem disabled>Nenhum ativo disponível</CommandItem>
+                    )}
                   </CommandGroup>
                 </Command>
               </PopoverContent>
@@ -343,11 +345,11 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">Nenhuma</SelectItem>
-                {mockStrategies && mockStrategies.map((strategy) => (
+                {mockStrategies && mockStrategies.length > 0 ? mockStrategies.map((strategy) => (
                   <SelectItem key={strategy.id} value={strategy.id}>
                     {strategy.name}
                   </SelectItem>
-                ))}
+                )) : null}
               </SelectContent>
             </Select>
           </div>

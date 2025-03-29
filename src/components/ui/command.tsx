@@ -93,7 +93,7 @@ const CommandGroup = React.forwardRef<
     )}
     {...props}
   >
-    {children}
+    {children || null}
   </CommandPrimitive.Group>
 ))
 

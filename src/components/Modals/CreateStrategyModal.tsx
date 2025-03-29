@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -98,7 +97,6 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
   };
   
   const handleSubmit = () => {
-    // Validate the form
     if (!formData.name || formData.assets.length === 0 || formData.indicators.length === 0) {
       toast({
         title: "Campos obrigatórios",
@@ -108,7 +106,6 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
       return;
     }
     
-    // Create a new strategy with a random ID
     const newStrategy = {
       ...formData,
       id: Math.random().toString(36).substring(2, 11),
@@ -116,16 +113,13 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
       updatedAt: new Date(),
     };
     
-    // Call the onCreateStrategy function
     onCreateStrategy(newStrategy);
     
-    // Show success toast
     toast({
       title: "Estratégia criada",
       description: `A estratégia "${formData.name}" foi criada com sucesso.`,
     });
     
-    // Reset form and close modal
     setFormData({
       name: '',
       description: '',
@@ -199,10 +193,10 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
                 <Label>Selecione os Ativos</Label>
                 <div className="flex flex-wrap gap-2 mb-2">
                   {formData.assets.map(assetId => {
-                    const asset = mockAssets.find(a => a.id === assetId);
-                    return (
+                    const asset = mockAssets && mockAssets.find(a => a.id === assetId);
+                    return asset ? (
                       <Badge key={assetId} variant="secondary" className="gap-1">
-                        {asset?.symbol}
+                        {asset.symbol}
                         <button 
                           onClick={() => handleRemoveAsset(assetId)}
                           className="ml-1 rounded-full h-4 w-4 inline-flex items-center justify-center hover:bg-muted"
@@ -210,7 +204,7 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
                           <X className="h-3 w-3" />
                         </button>
                       </Badge>
-                    );
+                    ) : null;
                   })}
                 </div>
                 
@@ -226,7 +220,7 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
                       <CommandInput placeholder="Buscar ativo..." className="h-9" />
                       <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
                       <CommandGroup>
-                        {mockAssets && mockAssets.map((asset) => (
+                        {mockAssets && mockAssets.length > 0 ? mockAssets.map((asset) => (
                           <CommandItem
                             key={asset.id}
                             onSelect={() => handleAddAsset(asset.id)}
@@ -238,7 +232,9 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
                             </div>
                             <Badge variant="outline">{asset.type}</Badge>
                           </CommandItem>
-                        ))}
+                        )) : (
+                          <CommandItem disabled>Nenhum ativo disponível</CommandItem>
+                        )}
                       </CommandGroup>
                     </Command>
                   </PopoverContent>
