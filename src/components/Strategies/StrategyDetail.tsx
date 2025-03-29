@@ -1,14 +1,14 @@
+
 import { Strategy } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BarChart, Brain, Code, Eye, LineChart, ArrowUpRight, ArrowDownRight, Plus, BrainCircuit } from 'lucide-react';
+import { BarChart, Brain, Code, Eye, LineChart, ArrowUpRight, ArrowDownRight, Plus, BrainCircuit, AlertCircle, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { CreateTradeModal } from '@/components/Modals/CreateTradeModal';
 import { OperationsList } from '@/components/Operations/OperationsList';
-import { mockTrades } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
 
 interface StrategyDetailProps {
@@ -18,11 +18,31 @@ interface StrategyDetailProps {
 export function StrategyDetail({ strategy }: StrategyDetailProps) {
   const [isTradeModalOpen, setIsTradeModalOpen] = useState(false);
   const [aiInsights] = useState([
-    "Divergência de RSI detectada no timeframe de 4h",
-    "Volume acima da média nas últimas 3 candles",
-    "Padrão de duplo fundo formando-se no suporte",
-    "Cruzamento de médias móveis detectado (9 e 21)",
-    "Possível formação de bandeira em andamento"
+    {
+      text: "Divergência de RSI detectada no timeframe de 4h",
+      priority: "high",
+      timestamp: new Date(Date.now() - 15 * 60000).toISOString()
+    },
+    {
+      text: "Volume acima da média nas últimas 3 candles",
+      priority: "medium",
+      timestamp: new Date(Date.now() - 32 * 60000).toISOString()
+    },
+    {
+      text: "Padrão de duplo fundo formando-se no suporte",
+      priority: "high",
+      timestamp: new Date(Date.now() - 45 * 60000).toISOString()
+    },
+    {
+      text: "Cruzamento de médias móveis detectado (9 e 21)",
+      priority: "medium",
+      timestamp: new Date(Date.now() - 65 * 60000).toISOString()
+    },
+    {
+      text: "Possível formação de bandeira em andamento",
+      priority: "low",
+      timestamp: new Date(Date.now() - 120 * 60000).toISOString()
+    }
   ]);
   
   const [processingStatus] = useState(78);
@@ -32,6 +52,32 @@ ${strategy.timeframe} utilizando indicadores RSI,
 MACD e Volume. Identificar padrões de candle 
 e pontos de suporte/resistência. Alertar 
 sobre possíveis divergências.`;
+
+  const getInsightIcon = (priority: string) => {
+    switch(priority) {
+      case 'high':
+        return <AlertCircle className="h-4 w-4 text-destructive" />;
+      case 'medium':
+        return <TrendingUp className="h-4 w-4 text-amber-500" />;
+      default:
+        return <BrainCircuit className="h-4 w-4 text-muted-foreground" />;
+    }
+  };
+
+  const formatTimeAgo = (timestamp: string) => {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diffMinutes = Math.floor((now.getTime() - date.getTime()) / 60000);
+    
+    if (diffMinutes < 1) return "agora";
+    if (diffMinutes < 60) return `${diffMinutes}m atrás`;
+    
+    const diffHours = Math.floor(diffMinutes / 60);
+    if (diffHours < 24) return `${diffHours}h atrás`;
+    
+    const diffDays = Math.floor(diffHours / 24);
+    return `${diffDays}d atrás`;
+  };
 
   return (
     <div className="space-y-4">
@@ -102,11 +148,16 @@ sobre possíveis divergências.`;
                   <Badge variant="outline" className="text-xs">{aiInsights.length} novos</Badge>
                 </div>
                 
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {aiInsights.map((insight, index) => (
-                    <div key={index} className="flex items-start gap-2 text-sm">
-                      <div className="text-primary mt-1">•</div>
-                      <p>{insight}</p>
+                    <div key={index} className="flex items-start gap-2 text-sm p-2 rounded-md hover:bg-muted/40 transition-colors">
+                      <div className="mt-0.5">
+                        {getInsightIcon(insight.priority)}
+                      </div>
+                      <div className="flex-1">
+                        <p>{insight.text}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{formatTimeAgo(insight.timestamp)}</p>
+                      </div>
                     </div>
                   ))}
                 </div>

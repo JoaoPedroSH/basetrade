@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Home,
   LayoutDashboard,
+  FileText,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,7 @@ const menuItems: SidebarItem[] = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
   { name: 'Estratégias', href: '/strategies', icon: BrainCircuit },
   { name: 'Operações', href: '/operations', icon: Activity },
+  { name: 'Relatórios', href: '/reports', icon: FileText },
   { name: 'Trading', href: '/trading', icon: LineChart },
   { name: 'Calendário', href: '/calendar', icon: CalendarDays },
   { name: 'Backtesting', href: '/backtesting', icon: BookOpen },
