@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -180,7 +179,7 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
                   <CommandInput placeholder="Buscar ativo..." className="h-9" />
                   <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
                   <CommandGroup>
-                    {mockAssets.map((asset) => (
+                    {mockAssets && mockAssets.map((asset) => (
                       <CommandItem
                         key={asset.id}
                         onSelect={() => handleSelectAsset(asset.id)}
@@ -343,7 +342,7 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="">Nenhuma</SelectItem>
-                {mockStrategies.map((strategy) => (
+                {mockStrategies && mockStrategies.map((strategy) => (
                   <SelectItem key={strategy.id} value={strategy.id}>
                     {strategy.name}
                   </SelectItem>

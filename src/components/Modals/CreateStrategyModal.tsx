@@ -226,7 +226,7 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
                       <CommandInput placeholder="Buscar ativo..." className="h-9" />
                       <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
                       <CommandGroup>
-                        {mockAssets.map((asset) => (
+                        {mockAssets && mockAssets.map((asset) => (
                           <CommandItem
                             key={asset.id}
                             onSelect={() => handleAddAsset(asset.id)}
@@ -402,7 +402,7 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
                     <dt className="text-muted-foreground">Ativos:</dt>
                     <dd>
                       {formData.assets.map(id => {
-                        const asset = mockAssets.find(a => a.id === id);
+                        const asset = mockAssets && mockAssets.find(a => a.id === id);
                         return asset?.symbol;
                       }).join(', ')}
                     </dd>

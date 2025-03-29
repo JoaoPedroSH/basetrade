@@ -154,7 +154,7 @@ export function CreateAlertModal({ isOpen, onClose, onCreateAlert }: CreateAlert
                   <CommandInput placeholder="Buscar ativo..." className="h-9" />
                   <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
                   <CommandGroup>
-                    {mockAssets.map((asset) => (
+                    {mockAssets && mockAssets.map((asset) => (
                       <CommandItem
                         key={asset.id}
                         onSelect={() => handleSelectAsset(asset.id)}
