@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
@@ -129,7 +130,9 @@ export function EnhancedTradingChart({
       time: new Date(item.time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
       macd: Math.sin(index * 0.1) * 20,
       signal: Math.sin(index * 0.1 + 1) * 15,
-      histogram: Math.sin(index * 0.1) * 20 - Math.sin(index * 0.1 + 1) * 15
+      histogram: Math.sin(index * 0.1) * 20 - Math.sin(index * 0.1 + 1) * 15,
+      // Add a color property to determine the bar color
+      histogramColor: Math.sin(index * 0.1) * 20 - Math.sin(index * 0.1 + 1) * 15 >= 0 ? "#22c55e" : "#ef4444"
     }));
   };
   
@@ -451,7 +454,23 @@ export function EnhancedTradingChart({
                       />
                       <Bar
                         dataKey="histogram"
-                        fill={(data) => data.histogram >= 0 ? "#22c55e" : "#ef4444"}
+                        fill="#22c55e"
+                        stroke="none"
+                        name="Histogram"
+                        isAnimationActive={false}
+                        shape={(props) => {
+                          // Custom shape to handle dynamic fill color based on the data
+                          const { x, y, width, height, payload } = props;
+                          return (
+                            <rect
+                              x={x}
+                              y={y}
+                              width={width}
+                              height={height}
+                              fill={payload.histogramColor}
+                            />
+                          );
+                        }}
                       />
                     </LineChart>
                   </ResponsiveContainer>
