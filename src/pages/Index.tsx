@@ -9,11 +9,16 @@ import { StrategyList } from "@/components/Dashboard/StrategyList";
 import { OpenPositions } from "@/components/Dashboard/OpenPositions";
 import { EconomicCalendar } from "@/components/Dashboard/EconomicCalendar";
 import { MarketOverview } from "@/components/Dashboard/MarketOverview";
-import { mockBacktestResult, mockBTCChartData, mockTrades, mockEconomicEvents, mockAssets } from "@/lib/mock-data";
+import { mockBacktestResult, mockBTCChartData, mockTrades, mockEconomicEvents, mockAssets, mockStrategies } from "@/lib/mock-data";
 import { TradingChart } from "@/components/Trading/TradingChart";
 
 const Index = () => {
   const [activeChart, setActiveChart] = useState("btc");
+  const [showCreateStrategyModal, setShowCreateStrategyModal] = useState(false);
+  
+  const handleNewStrategy = () => {
+    setShowCreateStrategyModal(true);
+  };
   
   return (
     <MainLayout>
@@ -76,7 +81,10 @@ const Index = () => {
                 </CardHeader>
                 <CardContent className="pt-6">
                   <TabsContent value="strategies">
-                    <StrategyList />
+                    <StrategyList 
+                      strategies={mockStrategies} 
+                      onNewStrategy={handleNewStrategy} 
+                    />
                   </TabsContent>
                   <TabsContent value="calendar">
                     <EconomicCalendar 
