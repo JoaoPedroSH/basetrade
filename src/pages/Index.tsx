@@ -9,7 +9,7 @@ import { StrategyList } from "@/components/Dashboard/StrategyList";
 import { OpenPositions } from "@/components/Dashboard/OpenPositions";
 import { EconomicCalendar } from "@/components/Dashboard/EconomicCalendar";
 import { MarketOverview } from "@/components/Dashboard/MarketOverview";
-import { mockBacktestResult, mockBTCChartData, mockTrades, mockEvents, mockAssets } from "@/lib/mock-data";
+import { mockBacktestResult, mockBTCChartData, mockTrades, mockEconomicEvents, mockAssets } from "@/lib/mock-data";
 import { TradingChart } from "@/components/Trading/TradingChart";
 
 const Index = () => {
@@ -80,7 +80,7 @@ const Index = () => {
                   </TabsContent>
                   <TabsContent value="calendar">
                     <EconomicCalendar 
-                      events={mockEvents}
+                      events={mockEconomicEvents}
                     />
                   </TabsContent>
                   <TabsContent value="market">
