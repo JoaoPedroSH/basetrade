@@ -4,107 +4,111 @@ import { MainLayout } from "@/components/Layout/MainLayout";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { PerformanceCard } from "@/components/Dashboard/PerformanceCard";
-import { StrategyList } from "@/components/Dashboard/StrategyList";
 import { OperationsList } from "@/components/Operations/OperationsList";
-import { mockBacktestResult, mockBTCChartData, mockTrades, mockStrategies } from "@/lib/mock-data";
-import { TradingChart } from "@/components/Trading/TradingChart";
+import { mockStrategies } from "@/lib/mock-data";
 import { CreateStrategyModal } from "@/components/Modals/CreateStrategyModal";
+import { Strategy } from "@/lib/types";
+import { StrategyCard } from "@/components/Strategies/StrategyCard";
+import { StrategyDetail } from "@/components/Strategies/StrategyDetail";
+import { Filter, SortDesc, Plus, BrainCircuit } from "lucide-react";
 
 const Index = () => {
   const [showCreateStrategyModal, setShowCreateStrategyModal] = useState(false);
+  const [strategies, setStrategies] = useState<Strategy[]>(mockStrategies);
+  const [selectedStrategy, setSelectedStrategy] = useState<Strategy | null>(null);
+  const [activeTab, setActiveTab] = useState('details');
   
   const handleNewStrategy = () => {
     setShowCreateStrategyModal(true);
   };
   
+  const handleCreateStrategy = (newStrategy: Strategy) => {
+    setStrategies([newStrategy, ...strategies]);
+    setSelectedStrategy(newStrategy);
+  };
+  
   return (
     <MainLayout>
       <div className="flex flex-col space-y-6">
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <PerformanceCard 
-            title="Performance Total"
-            value={mockBacktestResult.totalPnl || mockBacktestResult.finalBalance - mockBacktestResult.initialBalance}
-            percentageChange={mockBacktestResult.winRate}
-            trend="up"
-          />
-          
-          <PerformanceCard 
-            title="Trades Ativos"
-            value={mockTrades.filter(t => !t.exitPrice).length}
-            percentageChange={15}
-            trend="up"
-          />
-          
-          <PerformanceCard 
-            title="Win Rate"
-            value={`${mockBacktestResult.winRate}%`}
-            percentageChange={3.2}
-            trend="up"
-            isPercentage
-          />
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <h1 className="text-2xl font-bold">Dashboard</h1>
+          <div className="flex space-x-2">
+            <Button variant="outline" size="sm" className="flex gap-2 items-center">
+              <Filter className="h-4 w-4" />
+              Filtrar
+            </Button>
+            <Button variant="outline" size="sm" className="flex gap-2 items-center">
+              <SortDesc className="h-4 w-4" />
+              Ordenar
+            </Button>
+            <Button onClick={handleNewStrategy} className="flex gap-2 items-center">
+              <Plus className="h-4 w-4" />
+              Nova Estratégia
+            </Button>
+          </div>
         </div>
         
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          <div className="xl:col-span-2">
-            <TradingChart 
-              data={mockBTCChartData}
-              symbol="BTCUSDT"
-              name="Bitcoin / USDT"
-            />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="md:col-span-1 space-y-4">
+            <h2 className="text-lg font-medium">Minhas Estratégias</h2>
+            <div className="space-y-3">
+              {strategies.map((strategy) => (
+                <StrategyCard 
+                  key={strategy.id}
+                  strategy={strategy}
+                  isSelected={selectedStrategy?.id === strategy.id}
+                  onClick={() => setSelectedStrategy(strategy)}
+                />
+              ))}
+            </div>
           </div>
           
-          <div>
-            <Card className="bg-[#0F172A] border-slate-800 h-full">
-              <CardHeader>
-                <CardTitle className="text-base font-medium">Minhas Estratégias</CardTitle>
-              </CardHeader>
-              <CardContent className="px-2">
-                <div className="space-y-2">
-                  {mockStrategies.slice(0, 3).map((strategy) => (
-                    <div 
-                      key={strategy.id}
-                      className="flex items-center justify-between py-2 px-3 hover:bg-slate-800/50 rounded-md cursor-pointer"
-                    >
-                      <div className="flex items-start space-x-3">
-                        <div className="bg-blue-500/20 p-2 rounded-md mt-0.5">
-                          <div className="h-5 w-5 text-blue-500 flex items-center justify-center">
-                            C
-                          </div>
-                        </div>
-                        <div className="flex flex-col">
-                          <span className="font-medium">{strategy.name}</span>
-                          <span className="text-xs text-muted-foreground line-clamp-1">
-                            {strategy.timeframe} • {strategy.performance?.totalTrades || 0} trades
-                          </span>
-                        </div>
+          <div className="md:col-span-2">
+            {selectedStrategy ? (
+              <div className="space-y-4">
+                <Tabs defaultValue="details" onValueChange={setActiveTab}>
+                  <TabsList className="w-full">
+                    <TabsTrigger value="details" className="flex-1">Detalhes</TabsTrigger>
+                    <TabsTrigger value="operations" className="flex-1">Operações</TabsTrigger>
+                    <TabsTrigger value="ai" className="flex-1">Análise IA</TabsTrigger>
+                  </TabsList>
+                  
+                  <TabsContent value="details">
+                    <StrategyDetail strategy={selectedStrategy} />
+                  </TabsContent>
+                  
+                  <TabsContent value="operations">
+                    <OperationsList strategyId={selectedStrategy.id} />
+                  </TabsContent>
+                  
+                  <TabsContent value="ai">
+                    <div className="bg-card p-6 rounded-lg border">
+                      <div className="flex flex-col items-center justify-center space-y-4 py-8">
+                        <BrainCircuit className="h-16 w-16 text-primary/50" />
+                        <h3 className="text-xl font-semibold">Análise Inteligente</h3>
+                        <p className="text-center text-muted-foreground max-w-md">
+                          A análise detalhada da IA está disponível para esta estratégia.
+                          Utilize as ferramentas de IA para obter insights em tempo real.
+                        </p>
                       </div>
-                      
-                      {strategy.performance && (
-                        <div 
-                          className={
-                            strategy.performance.winRate > 50 
-                              ? "text-green-500 text-sm font-medium" 
-                              : "text-red-500 text-sm font-medium"
-                          }
-                        >
-                          {strategy.performance.winRate}% Win
-                        </div>
-                      )}
                     </div>
-                  ))}
+                  </TabsContent>
+                </Tabs>
+              </div>
+            ) : (
+              <div className="flex h-full items-center justify-center rounded-lg border border-dashed p-8 text-center">
+                <div className="mx-auto flex max-w-[420px] flex-col items-center justify-center text-center">
+                  <BrainCircuit className="h-10 w-10 text-muted-foreground mb-4" />
+                  <h3 className="text-lg font-semibold">Nenhuma estratégia selecionada</h3>
+                  <p className="text-sm text-muted-foreground mt-2 mb-4">
+                    Selecione uma estratégia para visualizar seus detalhes, insights da IA e performance.
+                  </p>
+                  <Button onClick={handleNewStrategy}>
+                    Criar Nova Estratégia
+                  </Button>
                 </div>
-                <Button 
-                  variant="outline" 
-                  className="w-full mt-4"
-                  onClick={handleNewStrategy}
-                >
-                  Nova Estratégia
-                </Button>
-              </CardContent>
-            </Card>
+              </div>
+            )}
           </div>
         </div>
         
@@ -115,7 +119,7 @@ const Index = () => {
         <CreateStrategyModal 
           isOpen={showCreateStrategyModal} 
           onClose={() => setShowCreateStrategyModal(false)}
-          onCreateStrategy={(strategy) => console.log('Nova estratégia:', strategy)}
+          onCreateStrategy={handleCreateStrategy}
         />
       </div>
     </MainLayout>
