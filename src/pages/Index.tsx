@@ -10,7 +10,15 @@ import { CreateStrategyModal } from "@/components/Modals/CreateStrategyModal";
 import { Strategy } from "@/lib/types";
 import { StrategyCard } from "@/components/Strategies/StrategyCard";
 import { StrategyDetail } from "@/components/Strategies/StrategyDetail";
-import { Filter, SortDesc, Plus, BrainCircuit } from "lucide-react";
+import { Filter, SortDesc, Plus, BrainCircuit, ChevronLeft, ChevronRight } from "lucide-react";
+import { 
+  Carousel, 
+  CarouselContent, 
+  CarouselItem, 
+  CarouselNext, 
+  CarouselPrevious 
+} from "@/components/ui/carousel";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const Index = () => {
   const [showCreateStrategyModal, setShowCreateStrategyModal] = useState(false);
@@ -51,15 +59,31 @@ const Index = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="md:col-span-1 space-y-4">
             <h2 className="text-lg font-medium">Minhas Estratégias</h2>
-            <div className="space-y-3">
-              {strategies.map((strategy) => (
-                <StrategyCard 
-                  key={strategy.id}
-                  strategy={strategy}
-                  isSelected={selectedStrategy?.id === strategy.id}
-                  onClick={() => setSelectedStrategy(strategy)}
-                />
-              ))}
+            
+            <div className="relative">
+              <Carousel 
+                className="w-full"
+                opts={{
+                  align: "start",
+                  loop: false,
+                }}
+              >
+                <CarouselContent className="-ml-2">
+                  {strategies.map((strategy) => (
+                    <CarouselItem key={strategy.id} className="pl-2 basis-full">
+                      <StrategyCard 
+                        strategy={strategy}
+                        isSelected={selectedStrategy?.id === strategy.id}
+                        onClick={() => setSelectedStrategy(strategy)}
+                      />
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+                <div className="flex justify-end space-x-2 mt-2">
+                  <CarouselPrevious className="relative static left-auto right-auto translate-y-0 h-8 w-8" />
+                  <CarouselNext className="relative static left-auto right-auto translate-y-0 h-8 w-8" />
+                </div>
+              </Carousel>
             </div>
           </div>
           
