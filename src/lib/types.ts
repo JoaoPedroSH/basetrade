@@ -82,6 +82,7 @@ export type Strategy = {
   updatedAt: Date;
   isRunning?: boolean;
   performance?: StrategyPerformance;
+  hasNewAnalysis?: boolean;
 };
 
 export type StrategyPerformance = {

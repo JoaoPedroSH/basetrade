@@ -1,9 +1,10 @@
 
 import { Strategy } from '@/lib/types';
-import { ArrowUpRight, ArrowDownRight, Cpu, Play, Pause } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, Cpu, Play, Pause, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
+import { Badge } from '@/components/ui/badge';
 
 interface StrategyCardProps {
   strategy: Strategy;
@@ -36,7 +37,13 @@ export function StrategyCard({ strategy, isSelected = false, onClick, onToggleRu
       )}
       onClick={onClick}
     >
-      <div className="absolute right-3 top-3">
+      <div className="absolute right-3 top-3 flex gap-2">
+        {strategy.hasNewAnalysis && (
+          <Badge variant="default" className="bg-primary text-primary-foreground text-xs animate-pulse flex items-center gap-1">
+            <Bell className="h-3 w-3" />
+            Nova análise
+          </Badge>
+        )}
         <Button 
           variant="ghost" 
           size="icon" 

@@ -13,6 +13,8 @@ import { StrategyDetail } from "@/components/Strategies/StrategyDetail";
 import { Filter, SortDesc, Plus, BrainCircuit, ChevronLeft, ChevronRight, Calendar } from "lucide-react";
 import { EconomicCalendar } from "@/components/Dashboard/EconomicCalendar";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { AnalysisAlert } from "@/components/Notifications/AnalysisAlert";
+import { useAnalysisNotification } from "@/hooks/use-analysis-notification";
 
 const Index = () => {
   const [showCreateStrategyModal, setShowCreateStrategyModal] = useState(false);
@@ -20,6 +22,7 @@ const Index = () => {
   const [selectedStrategy, setSelectedStrategy] = useState<Strategy | null>(null);
   const [activeTab, setActiveTab] = useState('details');
   const [economicEvents, setEconomicEvents] = useState<EconomicEvent[]>(mockEconomicEvents || []);
+  const { showAlert, currentAnalysis, notifyNewAnalysis, dismissAlert } = useAnalysisNotification();
   
   const handleNewStrategy = () => {
     setShowCreateStrategyModal(true);
@@ -46,12 +49,42 @@ const Index = () => {
     
     setStrategies([...runningStrategies, ...pausedStrategies]);
   };
+
+  // Para simular uma nova análise da IA chegando (apenas para demonstração)
+  const simulateNewAnalysis = () => {
+    if (strategies.length > 0) {
+      const randomIndex = Math.floor(Math.random() * strategies.length);
+      const strategyToUpdate = {...strategies[randomIndex]};
+      const recommendation = Math.random() > 0.5 ? 'buy' : 'sell';
+      
+      // Atualiza a estratégia com a nova análise
+      strategyToUpdate.hasNewAnalysis = true;
+      
+      // Notifica o usuário
+      notifyNewAnalysis(strategyToUpdate, recommendation);
+      
+      // Atualiza a lista de estratégias
+      setStrategies(strategies.map(s => 
+        s.id === strategyToUpdate.id ? strategyToUpdate : s
+      ));
+    }
+  };
+  
+  // Apenas para fins de demonstração, simula uma nova análise a cada 30 segundos
+  useEffect(() => {
+    const interval = setInterval(() => {
+      // Comente a linha abaixo para desativar a simulação
+      // simulateNewAnalysis();
+    }, 30000);
+    
+    return () => clearInterval(interval);
+  }, [strategies]);
   
   return (
     <MainLayout>
       <div className="flex flex-col space-y-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <h1 className="text-2xl font-bold">Dashboard</h1>
+          <h1 className="text-2xl font-bold">Painel de Controle</h1>
           <div className="flex space-x-2">
             <Button variant="outline" size="sm" className="flex gap-2 items-center">
               <Filter className="h-4 w-4" />
@@ -116,6 +149,14 @@ const Index = () => {
                           A análise detalhada da IA está disponível para esta estratégia.
                           Utilize as ferramentas de IA para obter insights em tempo real.
                         </p>
+                        
+                        {/* Botão para testar o sistema de alerta (apenas para fins de demonstração) */}
+                        <Button
+                          onClick={() => simulateNewAnalysis()}
+                          className="mt-4"
+                        >
+                          Simular Nova Análise (Demo)
+                        </Button>
                       </div>
                     </div>
                   </TabsContent>
@@ -162,6 +203,15 @@ const Index = () => {
           onClose={() => setShowCreateStrategyModal(false)}
           onCreateStrategy={handleCreateStrategy}
         />
+        
+        {currentAnalysis && (
+          <AnalysisAlert
+            show={showAlert}
+            strategyName={currentAnalysis.strategyName}
+            recommendation={currentAnalysis.recommendation}
+            onClose={dismissAlert}
+          />
+        )}
       </div>
     </MainLayout>
   );

@@ -2,7 +2,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
-import { HomeIcon, BarChart3, LineChart, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, LineChart, Settings, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useNavigate } from "react-router-dom";
@@ -10,14 +10,9 @@ import { useToast } from "@/hooks/use-toast";
 
 const menuItems = [
   {
-    title: "Dashboard",
-    icon: <HomeIcon className="h-5 w-5" />,
+    title: "Painel de Controle",
+    icon: <LayoutDashboard className="h-5 w-5" />,
     href: "/",
-  },
-  {
-    title: "Estratégias",
-    icon: <BarChart3 className="h-5 w-5" />,
-    href: "/strategies",
   },
   {
     title: "Operações",
