@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MainLayout } from "@/components/Layout/MainLayout";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -23,7 +23,7 @@ const Index = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <PerformanceCard 
             title="Performance Total"
-            value={mockBacktestResult.totalPnl}
+            value={mockBacktestResult.totalPnl || mockBacktestResult.finalBalance - mockBacktestResult.initialBalance}
             percentageChange={mockBacktestResult.winRate}
             trend="up"
           />
