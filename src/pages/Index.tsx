@@ -1,23 +1,17 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/Layout/MainLayout";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { OperationsList } from "@/components/Operations/OperationsList";
-import { mockStrategies } from "@/lib/mock-data";
+import { mockStrategies, mockEconomicEvents } from "@/lib/mock-data";
 import { CreateStrategyModal } from "@/components/Modals/CreateStrategyModal";
-import { Strategy } from "@/lib/types";
+import { Strategy, EconomicEvent } from "@/lib/types";
 import { StrategyCard } from "@/components/Strategies/StrategyCard";
 import { StrategyDetail } from "@/components/Strategies/StrategyDetail";
-import { Filter, SortDesc, Plus, BrainCircuit, ChevronLeft, ChevronRight } from "lucide-react";
-import { 
-  Carousel, 
-  CarouselContent, 
-  CarouselItem, 
-  CarouselNext, 
-  CarouselPrevious 
-} from "@/components/ui/carousel";
+import { Filter, SortDesc, Plus, BrainCircuit, ChevronLeft, ChevronRight, Calendar } from "lucide-react";
+import { EconomicCalendar } from "@/components/Dashboard/EconomicCalendar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const Index = () => {
@@ -25,6 +19,7 @@ const Index = () => {
   const [strategies, setStrategies] = useState<Strategy[]>(mockStrategies);
   const [selectedStrategy, setSelectedStrategy] = useState<Strategy | null>(null);
   const [activeTab, setActiveTab] = useState('details');
+  const [economicEvents, setEconomicEvents] = useState<EconomicEvent[]>(mockEconomicEvents || []);
   
   const handleNewStrategy = () => {
     setShowCreateStrategyModal(true);
@@ -33,6 +28,23 @@ const Index = () => {
   const handleCreateStrategy = (newStrategy: Strategy) => {
     setStrategies([newStrategy, ...strategies]);
     setSelectedStrategy(newStrategy);
+  };
+  
+  // Função para alternar o status de execução de uma estratégia
+  const toggleStrategyRunning = (strategyId: string) => {
+    const updatedStrategies = strategies.map(strategy => {
+      if (strategy.id === strategyId) {
+        // Cria uma cópia da estratégia com o status de execução alternado
+        return { ...strategy, isRunning: !strategy.isRunning };
+      }
+      return strategy;
+    });
+
+    // Reordenar as estratégias - estratégias em execução vão para o topo
+    const runningStrategies = updatedStrategies.filter(s => s.isRunning);
+    const pausedStrategies = updatedStrategies.filter(s => !s.isRunning);
+    
+    setStrategies([...runningStrategies, ...pausedStrategies]);
   };
   
   return (
@@ -61,29 +73,19 @@ const Index = () => {
             <h2 className="text-lg font-medium">Minhas Estratégias</h2>
             
             <div className="relative">
-              <Carousel 
-                className="w-full"
-                opts={{
-                  align: "start",
-                  loop: false,
-                }}
-              >
-                <CarouselContent className="-ml-2">
+              <ScrollArea className="h-[400px] rounded-md border">
+                <div className="space-y-3 p-4">
                   {strategies.map((strategy) => (
-                    <CarouselItem key={strategy.id} className="pl-2 basis-full">
-                      <StrategyCard 
-                        strategy={strategy}
-                        isSelected={selectedStrategy?.id === strategy.id}
-                        onClick={() => setSelectedStrategy(strategy)}
-                      />
-                    </CarouselItem>
+                    <StrategyCard 
+                      key={strategy.id}
+                      strategy={strategy}
+                      isSelected={selectedStrategy?.id === strategy.id}
+                      onClick={() => setSelectedStrategy(strategy)}
+                      onToggleRunning={() => toggleStrategyRunning(strategy.id)}
+                    />
                   ))}
-                </CarouselContent>
-                <div className="flex justify-end space-x-2 mt-2">
-                  <CarouselPrevious className="relative static left-auto right-auto translate-y-0 h-8 w-8" />
-                  <CarouselNext className="relative static left-auto right-auto translate-y-0 h-8 w-8" />
                 </div>
-              </Carousel>
+              </ScrollArea>
             </div>
           </div>
           
@@ -136,8 +138,23 @@ const Index = () => {
           </div>
         </div>
         
-        <div className="grid grid-cols-1 xl:grid-cols-1 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <OperationsList />
+          
+          <Card>
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base">Calendário Econômico</CardTitle>
+                <Button variant="outline" size="sm" className="h-8 flex gap-2 items-center">
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span>Filtrar Eventos</span>
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <EconomicCalendar events={economicEvents} />
+            </CardContent>
+          </Card>
         </div>
 
         <CreateStrategyModal 

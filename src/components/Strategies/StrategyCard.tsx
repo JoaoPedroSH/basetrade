@@ -3,16 +3,30 @@ import { Strategy } from '@/lib/types';
 import { ArrowUpRight, ArrowDownRight, Cpu, Play, Pause } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 interface StrategyCardProps {
   strategy: Strategy;
   isSelected?: boolean;
   onClick?: () => void;
+  onToggleRunning?: () => void;
 }
 
-export function StrategyCard({ strategy, isSelected = false, onClick }: StrategyCardProps) {
-  const [isRunning, setIsRunning] = useState(true);
+export function StrategyCard({ strategy, isSelected = false, onClick, onToggleRunning }: StrategyCardProps) {
+  const [isRunning, setIsRunning] = useState(strategy.isRunning || false);
+  
+  // Atualiza o estado local quando a prop strategy muda
+  useEffect(() => {
+    setIsRunning(strategy.isRunning || false);
+  }, [strategy.isRunning]);
+
+  const handleToggleRunning = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsRunning(!isRunning);
+    if (onToggleRunning) {
+      onToggleRunning();
+    }
+  };
 
   return (
     <div 
@@ -27,10 +41,7 @@ export function StrategyCard({ strategy, isSelected = false, onClick }: Strategy
           variant="ghost" 
           size="icon" 
           className="h-7 w-7 text-muted-foreground"
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsRunning(!isRunning);
-          }}
+          onClick={handleToggleRunning}
         >
           {isRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         </Button>

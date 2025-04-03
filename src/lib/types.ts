@@ -80,6 +80,7 @@ export type Strategy = {
   exitConditions: string;
   createdAt: Date;
   updatedAt: Date;
+  isRunning?: boolean;
   performance?: StrategyPerformance;
 };
 
