@@ -1,6 +1,6 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { LineChart, Line, ResponsiveContainer } from 'recharts';
 import { ArrowUpIcon, ArrowDownIcon } from "lucide-react";
 
 interface PerformanceCardProps {
@@ -35,14 +35,14 @@ export function PerformanceCard({
     : sampleData;
 
   return (
-    <Card>
+    <Card className="bg-[#0F172A] border-slate-800 overflow-hidden">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base font-medium">{title}</CardTitle>
+        <CardTitle className="text-base font-medium text-slate-200">{title}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex justify-between items-center">
           <div>
-            <p className="text-2xl font-bold">
+            <p className="text-2xl font-bold text-white">
               {isPercentage ? value : typeof value === 'number' ? `R$ ${value.toLocaleString('pt-BR')}` : value}
             </p>
             <div className="flex items-center mt-1">
@@ -62,7 +62,7 @@ export function PerformanceCard({
                 <Line 
                   type="monotone" 
                   dataKey="value" 
-                  stroke={trend === 'up' ? "hsl(var(--primary))" : "#ef4444"} 
+                  stroke="#3B82F6" 
                   dot={false}
                   strokeWidth={1.5}
                 />
