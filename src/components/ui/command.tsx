@@ -85,7 +85,9 @@ const CommandGroup = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Group>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Group>
 >(({ className, children, ...props }, ref) => {
-  // Ensure children is treated safely - never pass undefined to React components
+  // Ensure children is an array and handle when it's undefined
+  const safeChildren = React.Children.toArray(children || []);
+  
   return (
     <CommandPrimitive.Group
       ref={ref}
@@ -95,7 +97,7 @@ const CommandGroup = React.forwardRef<
       )}
       {...props}
     >
-      {children}
+      {safeChildren}
     </CommandPrimitive.Group>
   )
 })
