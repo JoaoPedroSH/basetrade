@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/Layout/MainLayout";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,21 +8,34 @@ import { CreateStrategyModal } from "@/components/Modals/CreateStrategyModal";
 import { Strategy, EconomicEvent } from "@/lib/types";
 import { StrategyCard } from "@/components/Strategies/StrategyCard";
 import { StrategyDetail } from "@/components/Strategies/StrategyDetail";
-import { Filter, SortDesc, Plus, BrainCircuit, ChevronLeft, ChevronRight, Calendar } from "lucide-react";
+import { Filter, SortDesc, Plus, BrainCircuit, ChevronLeft, ChevronRight, Calendar, Brain, LineChart, BarChart, Trash, Edit } from "lucide-react";
 import { EconomicCalendar } from "@/components/Dashboard/EconomicCalendar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AnalysisAlert } from "@/components/Notifications/AnalysisAlert";
 import { useAnalysisNotification } from "@/hooks/use-analysis-notification";
 import { EnhancedTradingChart } from "@/components/Trading/EnhancedTradingChart";
 import { mockBTCChartData } from "@/lib/mock-data";
+import { Badge } from "@/components/ui/badge";
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const Index = () => {
   const [showCreateStrategyModal, setShowCreateStrategyModal] = useState(false);
   const [strategies, setStrategies] = useState<Strategy[]>(mockStrategies || []);
   const [selectedStrategy, setSelectedStrategy] = useState<Strategy | null>(null);
-  const [activeTab, setActiveTab] = useState('details');
+  const [activeTab, setActiveTab] = useState('ai-analysis');
   const [economicEvents, setEconomicEvents] = useState<EconomicEvent[]>(mockEconomicEvents || []);
   const { showAlert, currentAnalysis, notifyNewAnalysis, dismissAlert } = useAnalysisNotification();
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   
   const handleNewStrategy = () => {
     setShowCreateStrategyModal(true);
@@ -34,46 +46,47 @@ const Index = () => {
     setSelectedStrategy(newStrategy);
   };
   
-  // Função para alternar o status de execução de uma estratégia
   const toggleStrategyRunning = (strategyId: string) => {
     const updatedStrategies = strategies.map(strategy => {
       if (strategy.id === strategyId) {
-        // Cria uma cópia da estratégia com o status de execução alternado
         return { ...strategy, isRunning: !strategy.isRunning };
       }
       return strategy;
     });
 
-    // Reordenar as estratégias - estratégias em execução vão para o topo
     const runningStrategies = updatedStrategies.filter(s => s.isRunning);
     const pausedStrategies = updatedStrategies.filter(s => !s.isRunning);
     
     setStrategies([...runningStrategies, ...pausedStrategies]);
   };
 
-  // Para simular uma nova análise da IA chegando (apenas para demonstração)
   const simulateNewAnalysis = () => {
     if (strategies.length > 0) {
       const randomIndex = Math.floor(Math.random() * strategies.length);
       const strategyToUpdate = {...strategies[randomIndex]};
       const recommendation = Math.random() > 0.5 ? 'buy' : 'sell';
       
-      // Atualiza a estratégia com a nova análise
       strategyToUpdate.hasNewAnalysis = true;
       
-      // Notifica o usuário
       notifyNewAnalysis(strategyToUpdate, recommendation);
       
-      // Atualiza a lista de estratégias
       setStrategies(strategies.map(s => 
         s.id === strategyToUpdate.id ? strategyToUpdate : s
       ));
     }
   };
-  
-  // Safe versions of arrays
+
+  const handleDeleteStrategy = () => {
+    if (selectedStrategy) {
+      const updatedStrategies = strategies.filter(strategy => strategy.id !== selectedStrategy.id);
+      setStrategies(updatedStrategies);
+      setSelectedStrategy(null);
+      setIsDeleteDialogOpen(false);
+    }
+  };
+
   const safeStrategies = Array.isArray(strategies) ? strategies : [];
-  
+
   return (
     <MainLayout>
       <div className="flex flex-col space-y-6">
@@ -119,79 +132,159 @@ const Index = () => {
           <div className="md:col-span-2">
             {selectedStrategy ? (
               <div className="space-y-4">
-                <Tabs defaultValue="details" onValueChange={setActiveTab}>
+                <Tabs defaultValue="details">
                   <TabsList className="w-full">
                     <TabsTrigger value="details" className="flex-1">Detalhes</TabsTrigger>
-                    <TabsTrigger value="chart" className="flex-1">Gráfico</TabsTrigger>
-                    <TabsTrigger value="data" className="flex-1">Dados da Estratégia</TabsTrigger>
                   </TabsList>
                   
                   <TabsContent value="details">
-                    <StrategyDetail strategy={selectedStrategy} />
-                  </TabsContent>
-                  
-                  <TabsContent value="chart">
                     <Card>
                       <CardHeader className="pb-2">
-                        <CardTitle className="text-base">Gráfico da Estratégia</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <EnhancedTradingChart 
-                          data={mockBTCChartData} 
-                          symbol={selectedStrategy.assets[0] || "BTCUSDT"} 
-                          name={`${selectedStrategy.assets[0]} / USDT`} 
-                          onTimeframeChange={(tf) => console.log(`Timeframe changed to ${tf}`)}
-                        />
-                      </CardContent>
-                    </Card>
-                  </TabsContent>
-                  
-                  <TabsContent value="data">
-                    <Card>
-                      <CardHeader className="pb-2">
-                        <CardTitle className="text-base">Dados Estatísticos</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-4">
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                            <div className="bg-muted/30 p-4 rounded-lg">
-                              <div className="text-sm text-muted-foreground">Win Rate</div>
-                              <div className="text-2xl font-bold mt-1">
-                                {selectedStrategy.performance?.winRate || 0}%
-                              </div>
-                            </div>
-                            <div className="bg-muted/30 p-4 rounded-lg">
-                              <div className="text-sm text-muted-foreground">Profit Factor</div>
-                              <div className="text-2xl font-bold mt-1">
-                                {selectedStrategy.performance?.profitFactor || 0}
-                              </div>
-                            </div>
-                            <div className="bg-muted/30 p-4 rounded-lg">
-                              <div className="text-sm text-muted-foreground">Total de Operações</div>
-                              <div className="text-2xl font-bold mt-1">
-                                {selectedStrategy.performance?.totalTrades || 0}
-                              </div>
-                            </div>
-                            <div className="bg-muted/30 p-4 rounded-lg">
-                              <div className="text-sm text-muted-foreground">Drawdown Máx</div>
-                              <div className="text-2xl font-bold mt-1">
-                                {selectedStrategy.performance?.maxDrawdown || 0}%
-                              </div>
-                            </div>
-                          </div>
-                          
-                          <div className="mt-6">
-                            <h3 className="text-lg font-medium mb-3">Distribuição por Ativo</h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                              {selectedStrategy.assets.map((asset, index) => (
-                                <div key={asset} className="flex justify-between items-center p-3 bg-muted/20 rounded-lg">
-                                  <span>{asset}</span>
-                                  <span className="font-medium">{25 + (index * 5)}%</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
+                        <div className="flex justify-between items-center">
+                          <CardTitle>{selectedStrategy.name}</CardTitle>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => setIsEditModalOpen(true)}
+                            className="flex gap-2 items-center"
+                          >
+                            <Edit className="h-4 w-4" />
+                            Editar Estratégia
+                          </Button>
                         </div>
+                        <div className="flex flex-wrap gap-2 mt-2">
+                          {selectedStrategy.assets.map((asset) => (
+                            <Badge key={asset} variant="outline">{asset}</Badge>
+                          ))}
+                          <Badge>{selectedStrategy.timeframe}</Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <Tabs defaultValue="ai-analysis" onValueChange={setActiveTab}>
+                          <TabsList className="grid grid-cols-3 mb-4">
+                            <TabsTrigger value="ai-analysis" className="flex gap-2">
+                              <Brain className="h-4 w-4" />
+                              <span className="hidden sm:inline">Análise da IA</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="chart" className="flex gap-2">
+                              <LineChart className="h-4 w-4" />
+                              <span className="hidden sm:inline">Gráfico</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="strategy-data" className="flex gap-2">
+                              <BarChart className="h-4 w-4" />
+                              <span className="hidden sm:inline">Dados da Estratégia</span>
+                            </TabsTrigger>
+                          </TabsList>
+                          
+                          <TabsContent value="ai-analysis" className="space-y-4">
+                            <StrategyDetail strategy={selectedStrategy} />
+                          </TabsContent>
+                          
+                          <TabsContent value="chart">
+                            <Card>
+                              <CardHeader className="pb-2">
+                                <CardTitle className="text-base">Gráfico da Estratégia</CardTitle>
+                              </CardHeader>
+                              <CardContent>
+                                <EnhancedTradingChart 
+                                  data={mockBTCChartData} 
+                                  symbol={selectedStrategy.assets[0] || "BTCUSDT"} 
+                                  name={`${selectedStrategy.assets[0]} / USDT`} 
+                                  onTimeframeChange={(tf) => console.log(`Timeframe changed to ${tf}`)}
+                                />
+                              </CardContent>
+                            </Card>
+                          </TabsContent>
+                          
+                          <TabsContent value="strategy-data">
+                            <Card>
+                              <CardHeader className="pb-2">
+                                <CardTitle className="text-base">Parâmetros da Estratégia</CardTitle>
+                              </CardHeader>
+                              <CardContent>
+                                <div className="space-y-6">
+                                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                    <div className="space-y-2">
+                                      <h4 className="text-sm font-medium">Descrição</h4>
+                                      <p className="text-sm text-muted-foreground">{selectedStrategy.description}</p>
+                                    </div>
+                                    
+                                    <div className="space-y-2">
+                                      <h4 className="text-sm font-medium">Timeframe</h4>
+                                      <p className="text-sm">{selectedStrategy.timeframe}</p>
+                                    </div>
+                                    
+                                    <div className="space-y-2">
+                                      <h4 className="text-sm font-medium">Porcentagem de Risco</h4>
+                                      <p className="text-sm">{selectedStrategy.riskPercentage}%</p>
+                                    </div>
+                                    
+                                    <div className="space-y-2">
+                                      <h4 className="text-sm font-medium">Stop Loss</h4>
+                                      <p className="text-sm">{selectedStrategy.stopLossPercentage}%</p>
+                                    </div>
+                                    
+                                    <div className="space-y-2">
+                                      <h4 className="text-sm font-medium">Take Profit</h4>
+                                      <p className="text-sm">{selectedStrategy.takeProfitPercentage}%</p>
+                                    </div>
+                                    
+                                    <div className="space-y-2">
+                                      <h4 className="text-sm font-medium">Data de Criação</h4>
+                                      <p className="text-sm">{new Date(selectedStrategy.createdAt).toLocaleDateString()}</p>
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="space-y-2">
+                                    <h4 className="text-sm font-medium">Ativos</h4>
+                                    <div className="flex flex-wrap gap-2">
+                                      {selectedStrategy.assets.map((asset) => (
+                                        <Badge key={asset}>{asset}</Badge>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="space-y-2">
+                                    <h4 className="text-sm font-medium">Indicadores</h4>
+                                    <div className="flex flex-wrap gap-2">
+                                      {selectedStrategy.indicators.map((indicator) => (
+                                        <Badge key={indicator.id} variant="outline">{indicator.type}</Badge>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="space-y-2">
+                                    <h4 className="text-sm font-medium">Condições de Entrada</h4>
+                                    <p className="text-sm text-muted-foreground">{selectedStrategy.entryConditions}</p>
+                                  </div>
+                                  
+                                  <div className="space-y-2">
+                                    <h4 className="text-sm font-medium">Condições de Saída</h4>
+                                    <p className="text-sm text-muted-foreground">{selectedStrategy.exitConditions}</p>
+                                  </div>
+                                  
+                                  <div className="flex space-x-2 pt-4">
+                                    <Button
+                                      onClick={() => setIsEditModalOpen(true)}
+                                      className="flex gap-2 items-center"
+                                    >
+                                      <Edit className="h-4 w-4" />
+                                      Editar Estratégia
+                                    </Button>
+                                    <Button
+                                      variant="destructive"
+                                      onClick={() => setIsDeleteDialogOpen(true)}
+                                      className="flex gap-2 items-center"
+                                    >
+                                      <Trash className="h-4 w-4" />
+                                      Deletar Estratégia
+                                    </Button>
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          </TabsContent>
+                        </Tabs>
                       </CardContent>
                     </Card>
                   </TabsContent>
@@ -262,6 +355,37 @@ const Index = () => {
           onClose={() => setShowCreateStrategyModal(false)}
           onCreateStrategy={handleCreateStrategy}
         />
+        
+        <CreateStrategyModal 
+          isOpen={isEditModalOpen} 
+          onClose={() => setIsEditModalOpen(false)}
+          onCreateStrategy={(updatedStrategy) => {
+            const updatedStrategies = strategies.map(strategy => 
+              strategy.id === updatedStrategy.id ? updatedStrategy : strategy
+            );
+            setStrategies(updatedStrategies);
+            setSelectedStrategy(updatedStrategy);
+          }}
+          initialStrategy={selectedStrategy || undefined}
+        />
+        
+        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Tem certeza?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Esta ação não pode ser desfeita. Isso excluirá permanentemente a estratégia
+                {selectedStrategy ? ` "${selectedStrategy.name}"` : ''} e todos os dados associados.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDeleteStrategy} className="bg-destructive text-destructive-foreground">
+                Deletar
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         
         {currentAnalysis && (
           <AnalysisAlert
