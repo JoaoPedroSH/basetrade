@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -67,7 +68,7 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
   };
   
   const handleSelectAsset = (assetId: string) => {
-    const asset = mockAssets.find(a => a.id === assetId);
+    const asset = Array.isArray(mockAssets) ? mockAssets.find(a => a.id === assetId) : null;
     if (asset) {
       setFormData(prev => {
         const newState = {
@@ -107,7 +108,7 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
     const newTrade = {
       id: Math.random().toString(36).substring(2, 11),
       assetId: formData.assetId,
-      asset: mockAssets.find(a => a.id === formData.assetId),
+      asset: Array.isArray(mockAssets) ? mockAssets.find(a => a.id === formData.assetId) : null,
       entryPrice: formData.entryPrice,
       currentPrice: formData.entryPrice,
       position: formData.position,
@@ -147,6 +148,10 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
     onClose();
   };
   
+  // Ensure arrays are valid
+  const safeAssets = Array.isArray(mockAssets) ? mockAssets : [];
+  const safeStrategies = Array.isArray(mockStrategies) ? mockStrategies : [];
+  
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]">
@@ -171,9 +176,9 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
                 <Command>
                   <CommandInput placeholder="Buscar ativo..." className="h-9" />
                   <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
-                  {mockAssets && mockAssets.length > 0 && (
+                  {safeAssets.length > 0 && (
                     <CommandGroup>
-                      {mockAssets.map((asset) => (
+                      {safeAssets.map((asset) => (
                         <CommandItem
                           key={asset.id}
                           onSelect={() => handleSelectAsset(asset.id)}
@@ -238,7 +243,7 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
           
           <div className="grid gap-2">
             <div className="flex justify-between items-center">
-              <Label htmlFor="leverage">Alavancagem: {formData.leverage}x</Label>
+              <Label htmlFor="leverage">Alavancagem</Label>
             </div>
             <Slider
               id="leverage"
@@ -337,11 +342,11 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">Nenhuma</SelectItem>
-                {mockStrategies && mockStrategies.length > 0 ? mockStrategies.map((strategy) => (
+                {safeStrategies.length > 0 && safeStrategies.map((strategy) => (
                   <SelectItem key={strategy.id} value={strategy.id}>
                     {strategy.name}
                   </SelectItem>
-                )) : null}
+                ))}
               </SelectContent>
             </Select>
           </div>

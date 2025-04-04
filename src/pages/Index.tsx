@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/Layout/MainLayout";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { OperationsList } from "@/components/Operations/OperationsList";
@@ -18,7 +18,7 @@ import { useAnalysisNotification } from "@/hooks/use-analysis-notification";
 
 const Index = () => {
   const [showCreateStrategyModal, setShowCreateStrategyModal] = useState(false);
-  const [strategies, setStrategies] = useState<Strategy[]>(mockStrategies);
+  const [strategies, setStrategies] = useState<Strategy[]>(mockStrategies || []);
   const [selectedStrategy, setSelectedStrategy] = useState<Strategy | null>(null);
   const [activeTab, setActiveTab] = useState('details');
   const [economicEvents, setEconomicEvents] = useState<EconomicEvent[]>(mockEconomicEvents || []);
@@ -70,15 +70,8 @@ const Index = () => {
     }
   };
   
-  // Apenas para fins de demonstração, simula uma nova análise a cada 30 segundos
-  useEffect(() => {
-    const interval = setInterval(() => {
-      // Comente a linha abaixo para desativar a simulação
-      // simulateNewAnalysis();
-    }, 30000);
-    
-    return () => clearInterval(interval);
-  }, [strategies]);
+  // Safe versions of arrays
+  const safeStrategies = Array.isArray(strategies) ? strategies : [];
   
   return (
     <MainLayout>
@@ -108,7 +101,7 @@ const Index = () => {
             <div className="relative">
               <ScrollArea className="h-[400px] rounded-md border">
                 <div className="space-y-3 p-4">
-                  {strategies.map((strategy) => (
+                  {safeStrategies.map((strategy) => (
                     <StrategyCard 
                       key={strategy.id}
                       strategy={strategy}
@@ -150,7 +143,7 @@ const Index = () => {
                           Utilize as ferramentas de IA para obter insights em tempo real.
                         </p>
                         
-                        {/* Botão para testar o sistema de alerta (apenas para fins de demonstração) */}
+                        {/* Botão para testar o sistema de alerta (apenas para demonstração) */}
                         <Button
                           onClick={() => simulateNewAnalysis()}
                           className="mt-4"
@@ -163,7 +156,7 @@ const Index = () => {
                 </Tabs>
               </div>
             ) : (
-              <div className="flex h-full items-center justify-center rounded-lg border border-dashed p-8 text-center">
+              <div className="flex h-full items-center justify-center rounded-lg border p-8 text-center">
                 <div className="mx-auto flex max-w-[420px] flex-col items-center justify-center text-center">
                   <BrainCircuit className="h-10 w-10 text-muted-foreground mb-4" />
                   <h3 className="text-lg font-semibold">Nenhuma estratégia selecionada</h3>
@@ -180,22 +173,26 @@ const Index = () => {
         </div>
         
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <OperationsList />
+          <div className="col-span-1">
+            <OperationsList />
+          </div>
           
-          <Card>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base">Calendário Econômico</CardTitle>
-                <Button variant="outline" size="sm" className="h-8 flex gap-2 items-center">
-                  <Calendar className="h-3.5 w-3.5" />
-                  <span>Filtrar Eventos</span>
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <EconomicCalendar events={economicEvents} />
-            </CardContent>
-          </Card>
+          <div className="col-span-1">
+            <Card>
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg">Calendário Econômico</CardTitle>
+                  <Button variant="outline" size="sm" className="flex gap-2 items-center">
+                    <Calendar className="h-4 w-4" />
+                    Filtrar Eventos
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <EconomicCalendar events={economicEvents || []} />
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         <CreateStrategyModal 

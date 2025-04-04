@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -128,6 +129,9 @@ export function CreateAlertModal({ isOpen, onClose, onCreateAlert }: CreateAlert
     onClose();
   };
   
+  // Ensure assets array is valid
+  const safeAssets = Array.isArray(mockAssets) ? mockAssets : [];
+  
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]">
@@ -152,9 +156,9 @@ export function CreateAlertModal({ isOpen, onClose, onCreateAlert }: CreateAlert
                 <Command>
                   <CommandInput placeholder="Buscar ativo..." className="h-9" />
                   <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
-                  {mockAssets && mockAssets.length > 0 && (
+                  {safeAssets.length > 0 && (
                     <CommandGroup>
-                      {mockAssets.map((asset) => (
+                      {safeAssets.map((asset) => (
                         <CommandItem
                           key={asset.id}
                           onSelect={() => handleSelectAsset(asset.id)}
