@@ -7,6 +7,7 @@ import { Download, Plus, Filter, SortDesc } from 'lucide-react';
 import { OperationsTable } from './OperationsTable';
 import { mockTrades } from '@/lib/mock-data';
 import { CreateTradeModal } from '@/components/Modals/CreateTradeModal';
+import { exportToCSV } from '@/lib/exportUtils';
 
 interface OperationsListProps {
   strategyId?: string;
@@ -24,6 +25,10 @@ export function OperationsList({ strategyId }: OperationsListProps) {
     console.log('New trade created:', trade);
   };
 
+  const handleExportData = () => {
+    exportToCSV(filteredTrades, strategyId ? `trades_strategy_${strategyId}` : 'all_trades');
+  };
+
   return (
     <Card>
       <CardHeader className="pb-2">
@@ -38,7 +43,12 @@ export function OperationsList({ strategyId }: OperationsListProps) {
               <SortDesc className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Ordenar</span>
             </Button>
-            <Button variant="outline" size="sm" className="h-8 flex gap-2 items-center">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="h-8 flex gap-2 items-center"
+              onClick={handleExportData}
+            >
               <Download className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Exportar</span>
             </Button>
