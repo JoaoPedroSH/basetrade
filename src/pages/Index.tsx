@@ -4,7 +4,6 @@ import { MainLayout } from "@/components/Layout/MainLayout";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { OperationsList } from "@/components/Operations/OperationsList";
 import { mockStrategies, mockEconomicEvents } from "@/lib/mock-data";
 import { CreateStrategyModal } from "@/components/Modals/CreateStrategyModal";
 import { Strategy, EconomicEvent } from "@/lib/types";
@@ -15,6 +14,8 @@ import { EconomicCalendar } from "@/components/Dashboard/EconomicCalendar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AnalysisAlert } from "@/components/Notifications/AnalysisAlert";
 import { useAnalysisNotification } from "@/hooks/use-analysis-notification";
+import { EnhancedTradingChart } from "@/components/Trading/EnhancedTradingChart";
+import { mockBTCChartData } from "@/lib/mock-data";
 
 const Index = () => {
   const [showCreateStrategyModal, setShowCreateStrategyModal] = useState(false);
@@ -121,37 +122,78 @@ const Index = () => {
                 <Tabs defaultValue="details" onValueChange={setActiveTab}>
                   <TabsList className="w-full">
                     <TabsTrigger value="details" className="flex-1">Detalhes</TabsTrigger>
-                    <TabsTrigger value="operations" className="flex-1">Operações</TabsTrigger>
-                    <TabsTrigger value="ai" className="flex-1">Análise IA</TabsTrigger>
+                    <TabsTrigger value="chart" className="flex-1">Gráfico</TabsTrigger>
+                    <TabsTrigger value="data" className="flex-1">Dados da Estratégia</TabsTrigger>
                   </TabsList>
                   
                   <TabsContent value="details">
                     <StrategyDetail strategy={selectedStrategy} />
                   </TabsContent>
                   
-                  <TabsContent value="operations">
-                    <OperationsList strategyId={selectedStrategy.id} />
+                  <TabsContent value="chart">
+                    <Card>
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-base">Gráfico da Estratégia</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <EnhancedTradingChart 
+                          data={mockBTCChartData} 
+                          symbol={selectedStrategy.assets[0] || "BTCUSDT"} 
+                          name={`${selectedStrategy.assets[0]} / USDT`} 
+                          onTimeframeChange={(tf) => console.log(`Timeframe changed to ${tf}`)}
+                        />
+                      </CardContent>
+                    </Card>
                   </TabsContent>
                   
-                  <TabsContent value="ai">
-                    <div className="bg-card p-6 rounded-lg border">
-                      <div className="flex flex-col items-center justify-center space-y-4 py-8">
-                        <BrainCircuit className="h-16 w-16 text-primary/50" />
-                        <h3 className="text-xl font-semibold">Análise Inteligente</h3>
-                        <p className="text-center text-muted-foreground max-w-md">
-                          A análise detalhada da IA está disponível para esta estratégia.
-                          Utilize as ferramentas de IA para obter insights em tempo real.
-                        </p>
-                        
-                        {/* Botão para testar o sistema de alerta (apenas para demonstração) */}
-                        <Button
-                          onClick={() => simulateNewAnalysis()}
-                          className="mt-4"
-                        >
-                          Simular Nova Análise (Demo)
-                        </Button>
-                      </div>
-                    </div>
+                  <TabsContent value="data">
+                    <Card>
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-base">Dados Estatísticos</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div className="bg-muted/30 p-4 rounded-lg">
+                              <div className="text-sm text-muted-foreground">Win Rate</div>
+                              <div className="text-2xl font-bold mt-1">
+                                {selectedStrategy.performance?.winRate || 0}%
+                              </div>
+                            </div>
+                            <div className="bg-muted/30 p-4 rounded-lg">
+                              <div className="text-sm text-muted-foreground">Profit Factor</div>
+                              <div className="text-2xl font-bold mt-1">
+                                {selectedStrategy.performance?.profitFactor || 0}
+                              </div>
+                            </div>
+                            <div className="bg-muted/30 p-4 rounded-lg">
+                              <div className="text-sm text-muted-foreground">Total de Operações</div>
+                              <div className="text-2xl font-bold mt-1">
+                                {selectedStrategy.performance?.totalTrades || 0}
+                              </div>
+                            </div>
+                            <div className="bg-muted/30 p-4 rounded-lg">
+                              <div className="text-sm text-muted-foreground">Drawdown Máx</div>
+                              <div className="text-2xl font-bold mt-1">
+                                {selectedStrategy.performance?.maxDrawdown || 0}%
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="mt-6">
+                            <h3 className="text-lg font-medium mb-3">Distribuição por Ativo</h3>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              {selectedStrategy.assets.map((asset, index) => (
+                                <div key={asset} className="flex justify-between items-center p-3 bg-muted/20 rounded-lg">
+                                  <span>{asset}</span>
+                                  <span className="font-medium">{25 + (index * 5)}%</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
                   </TabsContent>
                 </Tabs>
               </div>
@@ -174,7 +216,27 @@ const Index = () => {
         
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <div className="col-span-1">
-            <OperationsList />
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg">Análise da IA</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-col items-center justify-center space-y-4 py-8">
+                  <BrainCircuit className="h-16 w-16 text-primary/50" />
+                  <h3 className="text-xl font-semibold">Assistente de Trading IA</h3>
+                  <p className="text-center text-muted-foreground max-w-md">
+                    Utilize o poder da inteligência artificial para receber insights e recomendações sobre suas estratégias.
+                  </p>
+                  
+                  <Button
+                    onClick={() => simulateNewAnalysis()}
+                    className="mt-4"
+                  >
+                    Simular Nova Análise (Demo)
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           </div>
           
           <div className="col-span-1">
