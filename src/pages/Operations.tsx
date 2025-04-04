@@ -2,9 +2,9 @@
 import { MainLayout } from '@/components/Layout/MainLayout';
 import { OperationsList } from '@/components/Operations/OperationsList';
 import { Card, CardContent } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BarChart3, LineChart, PieChart } from 'lucide-react';
 import { mockBacktestResult } from '@/lib/mock-data';
+import { OperationsStats } from '@/components/Operations/OperationsStats';
+import { mockTrades } from '@/lib/mock-data';
 
 const Operations = () => {
   return (
@@ -13,6 +13,8 @@ const Operations = () => {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <h1 className="text-2xl font-bold">Operações</h1>
         </div>
+
+        <OperationsStats trades={mockTrades} />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="md:col-span-1">
@@ -60,38 +62,10 @@ const Operations = () => {
             </CardContent>
           </Card>
           
-          <Card className="md:col-span-2">
-            <CardContent className="p-2">
-              <Tabs defaultValue="performance">
-                <TabsList className="grid grid-cols-3 mb-2">
-                  <TabsTrigger value="performance" className="flex gap-2">
-                    <LineChart className="h-4 w-4" />
-                    <span>Performance</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="distribution" className="flex gap-2">
-                    <PieChart className="h-4 w-4" />
-                    <span>Distribuição</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="metrics" className="flex gap-2">
-                    <BarChart3 className="h-4 w-4" />
-                    <span>Métricas</span>
-                  </TabsTrigger>
-                </TabsList>
-                <TabsContent value="performance" className="h-[250px] flex items-center justify-center text-muted-foreground">
-                  Gráfico de performance não disponível no momento
-                </TabsContent>
-                <TabsContent value="distribution" className="h-[250px] flex items-center justify-center text-muted-foreground">
-                  Gráfico de distribuição não disponível no momento
-                </TabsContent>
-                <TabsContent value="metrics" className="h-[250px] flex items-center justify-center text-muted-foreground">
-                  Gráfico de métricas não disponível no momento
-                </TabsContent>
-              </Tabs>
-            </CardContent>
-          </Card>
+          <div className="md:col-span-2">
+            <OperationsList />
+          </div>
         </div>
-        
-        <OperationsList />
       </div>
     </MainLayout>
   );
