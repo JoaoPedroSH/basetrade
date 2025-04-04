@@ -58,13 +58,20 @@ CommandInput.displayName = CommandPrimitive.Input.displayName
 const CommandList = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.List>
->(({ className, ...props }, ref) => (
-  <CommandPrimitive.List
-    ref={ref}
-    className={cn("max-h-[300px] overflow-y-auto overflow-x-hidden", className)}
-    {...props}
-  />
-))
+>(({ className, children, ...props }, ref) => {
+  // Ensure children is safe for rendering
+  const safeChildren = React.Children.toArray(children);
+  
+  return (
+    <CommandPrimitive.List
+      ref={ref}
+      className={cn("max-h-[300px] overflow-y-auto overflow-x-hidden", className)}
+      {...props}
+    >
+      {safeChildren}
+    </CommandPrimitive.List>
+  )
+})
 
 CommandList.displayName = CommandPrimitive.List.displayName
 
@@ -85,8 +92,8 @@ const CommandGroup = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Group>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Group>
 >(({ className, children, ...props }, ref) => {
-  // Ensure children is an array and handle when it's undefined
-  const safeChildren = React.Children.toArray(children || []);
+  // Create a safe version of children that's always an array
+  const safeChildren = React.Children.toArray(children);
   
   return (
     <CommandPrimitive.Group
