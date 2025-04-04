@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -25,7 +24,7 @@ interface CreateTradeModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreateTrade: (trade: any) => void;
-  strategyId?: string; // Added strategyId as an optional prop
+  strategyId?: string;
 }
 
 export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }: CreateTradeModalProps) {
@@ -43,7 +42,7 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
     useTakeProfit: true,
     takeProfitPercentage: 3,
     takeProfitPrice: 0,
-    strategyId: strategyId || '', // Initialize with the passed strategyId
+    strategyId: strategyId || '',
   });
   
   const handleInputChange = (field: string, value: any) => {
@@ -53,7 +52,6 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
         [field]: value
       };
       
-      // Update stop loss and take profit prices when related fields change
       if (['entryPrice', 'stopLossPercentage', 'takeProfitPercentage', 'position'].includes(field)) {
         if (newState.position === 'long') {
           newState.stopLossPrice = parseFloat((newState.entryPrice * (1 - newState.stopLossPercentage / 100)).toFixed(2));
@@ -79,7 +77,6 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
           entryPrice: asset.price,
         };
         
-        // Update stop loss and take profit prices
         if (newState.position === 'long') {
           newState.stopLossPrice = parseFloat((newState.entryPrice * (1 - newState.stopLossPercentage / 100)).toFixed(2));
           newState.takeProfitPrice = parseFloat((newState.entryPrice * (1 + newState.takeProfitPercentage / 100)).toFixed(2));
@@ -98,7 +95,6 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
   };
   
   const handleSubmit = () => {
-    // Validate the form
     if (!formData.assetId || formData.size <= 0) {
       toast({
         title: "Campos obrigatórios",
@@ -108,7 +104,6 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
       return;
     }
     
-    // Create a new trade with a random ID
     const newTrade = {
       id: Math.random().toString(36).substring(2, 11),
       assetId: formData.assetId,
@@ -127,16 +122,13 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
       strategyId: formData.strategyId || undefined,
     };
     
-    // Call the onCreateTrade function
     onCreateTrade(newTrade);
     
-    // Show success toast
     toast({
       title: "Operação aberta",
       description: `${formData.position === 'long' ? 'Compra' : 'Venda'} de ${formData.assetSymbol} executada com sucesso.`,
     });
     
-    // Reset form and close modal
     setFormData({
       assetId: '',
       assetSymbol: '',
@@ -150,7 +142,7 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
       useTakeProfit: true,
       takeProfitPercentage: 3,
       takeProfitPrice: 0,
-      strategyId: strategyId || '', // Reset with the original strategyId if provided
+      strategyId: strategyId || '',
     });
     onClose();
   };
@@ -179,19 +171,19 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
                 <Command>
                   <CommandInput placeholder="Buscar ativo..." className="h-9" />
                   <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
-                  <CommandGroup>
-                    {mockAssets && mockAssets.length > 0 ? mockAssets.map((asset) => (
-                      <CommandItem
-                        key={asset.id}
-                        onSelect={() => handleSelectAsset(asset.id)}
-                      >
-                        <span className="font-medium">{asset.symbol}</span>
-                        <span className="ml-2 text-muted-foreground text-sm">{asset.name}</span>
-                      </CommandItem>
-                    )) : (
-                      <CommandItem disabled>Nenhum ativo disponível</CommandItem>
-                    )}
-                  </CommandGroup>
+                  {mockAssets && mockAssets.length > 0 && (
+                    <CommandGroup>
+                      {mockAssets.map((asset) => (
+                        <CommandItem
+                          key={asset.id}
+                          onSelect={() => handleSelectAsset(asset.id)}
+                        >
+                          <span className="font-medium">{asset.symbol}</span>
+                          <span className="ml-2 text-muted-foreground text-sm">{asset.name}</span>
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  )}
                 </Command>
               </PopoverContent>
             </Popover>

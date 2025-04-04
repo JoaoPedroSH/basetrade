@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -153,17 +152,19 @@ export function CreateAlertModal({ isOpen, onClose, onCreateAlert }: CreateAlert
                 <Command>
                   <CommandInput placeholder="Buscar ativo..." className="h-9" />
                   <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
-                  <CommandGroup>
-                    {mockAssets && mockAssets.map((asset) => (
-                      <CommandItem
-                        key={asset.id}
-                        onSelect={() => handleSelectAsset(asset.id)}
-                      >
-                        <span className="font-medium">{asset.symbol}</span>
-                        <span className="ml-2 text-muted-foreground text-sm">{asset.name}</span>
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
+                  {mockAssets && mockAssets.length > 0 && (
+                    <CommandGroup>
+                      {mockAssets.map((asset) => (
+                        <CommandItem
+                          key={asset.id}
+                          onSelect={() => handleSelectAsset(asset.id)}
+                        >
+                          <span className="font-medium">{asset.symbol}</span>
+                          <span className="ml-2 text-muted-foreground text-sm">{asset.name}</span>
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  )}
                 </Command>
               </PopoverContent>
             </Popover>
