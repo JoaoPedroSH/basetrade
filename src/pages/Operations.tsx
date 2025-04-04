@@ -69,7 +69,7 @@ const Operations = () => {
                       <SelectValue placeholder="Todas as estratégias" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Todas as estratégias</SelectItem>
+                      <SelectItem value="all">Todas as estratégias</SelectItem>
                       {strategies.map(strategy => (
                         <SelectItem key={strategy.id} value={strategy.id}>
                           {strategy.name}
@@ -157,7 +157,7 @@ const Operations = () => {
           </Card>
           
           <div className="md:col-span-2">
-            <OperationsList strategyId={selectedStrategy} />
+            <OperationsList strategyId={selectedStrategy === "all" ? undefined : selectedStrategy} />
           </div>
         </div>
       </div>
