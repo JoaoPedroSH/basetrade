@@ -3,7 +3,7 @@ import { MainLayout } from "@/components/Layout/MainLayout";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { mockStrategies, mockEconomicEvents } from "@/lib/mock-data";
+import { mockStrategies, mockEconomicEvents, mockTrades } from "@/lib/mock-data";
 import { CreateStrategyModal } from "@/components/Modals/CreateStrategyModal";
 import { Strategy, EconomicEvent } from "@/lib/types";
 import { StrategyCard } from "@/components/Strategies/StrategyCard";
@@ -16,6 +16,7 @@ import { useAnalysisNotification } from "@/hooks/use-analysis-notification";
 import { EnhancedTradingChart } from "@/components/Trading/EnhancedTradingChart";
 import { mockBTCChartData } from "@/lib/mock-data";
 import { Badge } from "@/components/ui/badge";
+import { OperationsList } from "@/components/Operations/OperationsList";
 import { 
   AlertDialog,
   AlertDialogAction,
@@ -140,18 +141,7 @@ const Index = () => {
                   <TabsContent value="details">
                     <Card>
                       <CardHeader className="pb-2">
-                        <div className="flex justify-between items-center">
-                          <CardTitle>{selectedStrategy.name}</CardTitle>
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => setIsEditModalOpen(true)}
-                            className="flex gap-2 items-center"
-                          >
-                            <Edit className="h-4 w-4" />
-                            Editar Estratégia
-                          </Button>
-                        </div>
+                        <CardTitle>{selectedStrategy.name}</CardTitle>
                         <div className="flex flex-wrap gap-2 mt-2">
                           {selectedStrategy.assets.map((asset) => (
                             <Badge key={asset} variant="outline">{asset}</Badge>
@@ -177,7 +167,10 @@ const Index = () => {
                           </TabsList>
                           
                           <TabsContent value="ai-analysis" className="space-y-4">
-                            <StrategyDetail strategy={selectedStrategy} />
+                            <StrategyDetail 
+                              strategy={selectedStrategy}
+                              onSimulateAnalysis={simulateNewAnalysis}
+                            />
                           </TabsContent>
                           
                           <TabsContent value="chart">
@@ -309,27 +302,7 @@ const Index = () => {
         
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <div className="col-span-1">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg">Análise da IA</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex flex-col items-center justify-center space-y-4 py-8">
-                  <BrainCircuit className="h-16 w-16 text-primary/50" />
-                  <h3 className="text-xl font-semibold">Assistente de Trading IA</h3>
-                  <p className="text-center text-muted-foreground max-w-md">
-                    Utilize o poder da inteligência artificial para receber insights e recomendações sobre suas estratégias.
-                  </p>
-                  
-                  <Button
-                    onClick={() => simulateNewAnalysis()}
-                    className="mt-4"
-                  >
-                    Simular Nova Análise (Demo)
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            <OperationsList />
           </div>
           
           <div className="col-span-1">
