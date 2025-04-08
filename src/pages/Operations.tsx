@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { MainLayout } from '@/components/Layout/MainLayout';
 import { OperationsList } from '@/components/Operations/OperationsList';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { mockBacktestResult } from '@/lib/mock-data';
 import { mockTrades } from '@/lib/mock-data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';

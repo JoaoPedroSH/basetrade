@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { MainLayout } from '@/components/Layout/MainLayout';
 import { Button } from '@/components/ui/button';
-import { Plus, Download, Calendar, Filter, SortDesc, PieChart, FileDown } from 'lucide-react';
+import { Plus, Download, Calendar, PieChart, FileDown } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { mockTrades, mockEconomicEvents } from '@/lib/mock-data';
 import { OperationsTable } from '@/components/Operations/OperationsTable';
@@ -160,14 +160,6 @@ const StrategyReports = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <CardTitle className="text-base">Lista de Operações</CardTitle>
                   <div className="flex gap-2">
-                    <Button variant="outline" size="sm" className="h-8 flex gap-2 items-center">
-                      <Filter className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Filtrar</span>
-                    </Button>
-                    <Button variant="outline" size="sm" className="h-8 flex gap-2 items-center">
-                      <SortDesc className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Ordenar</span>
-                    </Button>
                     <Button 
                       variant="outline" 
                       size="sm" 
