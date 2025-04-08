@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -46,6 +47,7 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
   const { toast } = useToast();
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
+    id: '',
     name: '',
     description: '',
     assets: [] as string[],
@@ -56,6 +58,8 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
     takeProfitPercentage: 3,
     entryConditions: '',
     exitConditions: '',
+    createdAt: new Date(),
+    updatedAt: new Date(),
   });
   
   useEffect(() => {
@@ -148,6 +152,7 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
     
     if (!initialStrategy) {
       setFormData({
+        id: '',
         name: '',
         description: '',
         assets: [],
@@ -158,6 +163,8 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
         takeProfitPercentage: 3,
         entryConditions: '',
         exitConditions: '',
+        createdAt: new Date(),
+        updatedAt: new Date(),
       });
     }
     
