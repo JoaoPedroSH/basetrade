@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/Layout/MainLayout";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +9,7 @@ import { CreateStrategyModal } from "@/components/Modals/CreateStrategyModal";
 import { Strategy, EconomicEvent } from "@/lib/types";
 import { StrategyCard } from "@/components/Strategies/StrategyCard";
 import { StrategyDetail } from "@/components/Strategies/StrategyDetail";
-import { Filter, SortDesc, Plus, BrainCircuit, ChevronLeft, ChevronRight, Calendar, Brain, LineChart, BarChart, Trash, Edit } from "lucide-react";
+import { Plus, BrainCircuit, Calendar, Brain, LineChart, BarChart, Trash, Edit } from "lucide-react";
 import { EconomicCalendar } from "@/components/Dashboard/EconomicCalendar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AnalysisAlert } from "@/components/Notifications/AnalysisAlert";
@@ -27,6 +28,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { CreateTradeModal } from "@/components/Modals/CreateTradeModal";
 
 const Index = () => {
   const [showCreateStrategyModal, setShowCreateStrategyModal] = useState(false);
@@ -37,6 +39,7 @@ const Index = () => {
   const { showAlert, currentAnalysis, notifyNewAnalysis, dismissAlert } = useAnalysisNotification();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isTradeModalOpen, setIsTradeModalOpen] = useState(false);
   
   const handleNewStrategy = () => {
     setShowCreateStrategyModal(true);
@@ -94,14 +97,6 @@ const Index = () => {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <h1 className="text-2xl font-bold">Painel de Controle</h1>
           <div className="flex space-x-2">
-            <Button variant="outline" size="sm" className="flex gap-2 items-center">
-              <Filter className="h-4 w-4" />
-              Filtrar
-            </Button>
-            <Button variant="outline" size="sm" className="flex gap-2 items-center">
-              <SortDesc className="h-4 w-4" />
-              Ordenar
-            </Button>
             <Button onClick={handleNewStrategy} className="flex gap-2 items-center">
               <Plus className="h-4 w-4" />
               Nova Estratégia
@@ -183,6 +178,7 @@ const Index = () => {
                                   data={mockBTCChartData} 
                                   symbol={selectedStrategy.assets[0] || "BTCUSDT"} 
                                   name={`${selectedStrategy.assets[0]} / USDT`} 
+                                  strategy={selectedStrategy}
                                   onTimeframeChange={(tf) => console.log(`Timeframe changed to ${tf}`)}
                                 />
                               </CardContent>
@@ -302,7 +298,20 @@ const Index = () => {
         
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <div className="col-span-1">
-            <OperationsList />
+            <Card>
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg">Operações Recentes</CardTitle>
+                  <Button variant="outline" size="sm" className="flex gap-2 items-center" onClick={() => setIsTradeModalOpen(true)}>
+                    <Plus className="h-4 w-4" />
+                    Nova Operação
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <OperationsList />
+              </CardContent>
+            </Card>
           </div>
           
           <div className="col-span-1">
@@ -340,6 +349,15 @@ const Index = () => {
             setSelectedStrategy(updatedStrategy);
           }}
           initialStrategy={selectedStrategy || undefined}
+        />
+        
+        <CreateTradeModal
+          isOpen={isTradeModalOpen}
+          onClose={() => setIsTradeModalOpen(false)}
+          onCreateTrade={() => {
+            setIsTradeModalOpen(false);
+          }}
+          strategyId={selectedStrategy?.id}
         />
         
         <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>

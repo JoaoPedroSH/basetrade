@@ -10,18 +10,15 @@ import {
   XAxis, 
   YAxis, 
   Tooltip, 
-  ResponsiveContainer
+  ResponsiveContainer,
+  CartesianGrid
 } from 'recharts';
 import { Button } from '@/components/ui/button';
 import { 
   CandlestickChart, 
   LineChart, 
-  Maximize2,
   ChevronUp,
-  ChevronDown,
-  BrainCircuit,
-  Play,
-  Pause
+  ChevronDown
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -36,7 +33,6 @@ interface TradingChartProps {
 export function TradingChart({ data, symbol, name }: TradingChartProps) {
   const [chartType, setChartType] = useState<'candlestick' | 'line'>('candlestick');
   const [timeframe, setTimeframe] = useState<string>('1h');
-  const [isAiActive, setIsAiActive] = useState(false);
   
   // Mock price movement effect
   const [currentPrice, setCurrentPrice] = useState(data[data.length - 1].close);
@@ -67,7 +63,10 @@ export function TradingChart({ data, symbol, name }: TradingChartProps) {
   const formatPriceData = (data: ChartData[]) => {
     return data.map(item => ({
       time: new Date(item.time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-      price: item.close
+      price: item.close,
+      open: item.open,
+      high: item.high,
+      low: item.low
     }));
   };
   
@@ -96,23 +95,6 @@ export function TradingChart({ data, symbol, name }: TradingChartProps) {
             </div>
             
             <div className="flex items-center space-x-2">
-              <div className="flex items-center space-x-2 mr-4">
-                <Button 
-                  variant={isAiActive ? "default" : "outline"} 
-                  size="sm"
-                  className={`${isAiActive ? 'animate-pulse-blue' : ''}`}
-                  onClick={() => setIsAiActive(!isAiActive)}
-                >
-                  <BrainCircuit className="h-4 w-4 mr-1" />
-                  IA
-                  {isAiActive ? (
-                    <Pause className="h-3 w-3 ml-1" />
-                  ) : (
-                    <Play className="h-3 w-3 ml-1" />
-                  )}
-                </Button>
-              </div>
-              
               <Select value={timeframe} onValueChange={setTimeframe}>
                 <SelectTrigger className="w-24 h-8">
                   <SelectValue placeholder="Timeframe" />
@@ -146,10 +128,6 @@ export function TradingChart({ data, symbol, name }: TradingChartProps) {
                   <LineChart className="h-4 w-4" />
                 </Button>
               </div>
-              
-              <Button variant="outline" size="icon" className="h-8 w-8">
-                <Maximize2 className="h-4 w-4" />
-              </Button>
             </div>
           </div>
           
@@ -169,6 +147,7 @@ export function TradingChart({ data, symbol, name }: TradingChartProps) {
                         <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                       </linearGradient>
                     </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted-foreground))" opacity={0.1} />
                     <XAxis 
                       dataKey="time" 
                       tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
@@ -205,6 +184,7 @@ export function TradingChart({ data, symbol, name }: TradingChartProps) {
               <TabsContent value="volume" className="h-[360px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={formatVolumeData(data)} margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted-foreground))" opacity={0.1} />
                     <XAxis 
                       dataKey="time" 
                       tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}

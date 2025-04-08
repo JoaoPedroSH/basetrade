@@ -1,39 +1,30 @@
 
 import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { Card, CardContent } from "@/components/ui/card";
+import { BadgeDelta } from "@tremor/react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import { 
   AreaChart, Area, 
   BarChart, Bar,
   LineChart, Line,
-  XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, CartesianGrid
+  XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine, CartesianGrid,
+  ComposedChart, Scatter
 } from "recharts";
 import { 
   CandlestickChart, 
   LineChart as LineChartIcon, 
-  Maximize2, 
-  Brain, 
-  BrainCircuit,
-  Play, 
-  Pause,
-  ArrowUpRight,
-  ArrowDownRight,
-  Layers,
-  Settings,
-  PanelRight,
-  MousePointerClick
+  ChevronUp,
+  ChevronDown
 } from "lucide-react";
-import { ChartData } from "@/lib/types";
+import { ChartData, Strategy } from "@/lib/types";
 
 interface EnhancedTradingChartProps {
   data: ChartData[];
   symbol: string;
   name: string;
+  strategy?: Strategy;
   onTimeframeChange?: (timeframe: string) => void;
 }
 
@@ -41,46 +32,20 @@ export function EnhancedTradingChart({
   data, 
   symbol, 
   name,
+  strategy,
   onTimeframeChange
 }: EnhancedTradingChartProps) {
   const [chartType, setChartType] = useState<'candlestick' | 'line'>('candlestick');
   const [timeframe, setTimeframe] = useState<string>('1h');
-  const [isAiActive, setIsAiActive] = useState(false);
   const [activeTab, setActiveTab] = useState('price');
-  const [showSidebar, setShowSidebar] = useState(true);
   
   const [currentPrice, setCurrentPrice] = useState(data[data.length - 1]?.close || 0);
   const [priceChange, setPriceChange] = useState(0);
   
-  const [indicatorData] = useState([
-    { name: 'RSI', value: 63, color: 'hsl(var(--primary))' },
-    { name: 'MACD', value: 'Bullish', color: 'hsl(var(--success))' },
-    { name: 'Bollinger', value: 'Upper', color: 'hsl(var(--warning))' },
-  ]);
-  
-  const [levels] = useState([
-    { price: 51200, type: 'support', strength: 'strong' },
-    { price: 53000, type: 'resistance', strength: 'medium' },
-    { price: 49800, type: 'support', strength: 'weak' },
-  ]);
-  
-  const [aiInsights] = useState([
-    {
-      text: "Divergência de RSI detectada no timeframe de 4h",
-      priority: "high",
-      timestamp: new Date(Date.now() - 15 * 60000).toISOString()
-    },
-    {
-      text: "Volume acima da média nas últimas 3 candles",
-      priority: "medium",
-      timestamp: new Date(Date.now() - 32 * 60000).toISOString()
-    },
-    {
-      text: "Padrão de duplo fundo formando-se no suporte",
-      priority: "high",
-      timestamp: new Date(Date.now() - 45 * 60000).toISOString()
-    }
-  ]);
+  // Filtrar indicadores ativos na estratégia
+  const activeIndicators = strategy?.indicators || [];
+  const hasRsiIndicator = activeIndicators.some(ind => ind.type.toLowerCase().includes('rsi'));
+  const hasMacdIndicator = activeIndicators.some(ind => ind.type.toLowerCase().includes('macd'));
   
   useEffect(() => {
     const interval = setInterval(() => {
@@ -108,13 +73,22 @@ export function EnhancedTradingChart({
     }));
   };
   
+  const formatCandleData = (data: ChartData[]) => {
+    return data.map(item => ({
+      time: new Date(item.time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      open: item.open,
+      high: item.high,
+      low: item.low,
+      close: item.close,
+      // Para candle colorido
+      gain: item.close >= item.open,
+    }));
+  };
+  
   const formatPriceData = (data: ChartData[]) => {
     return data.map(item => ({
       time: new Date(item.time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-      price: item.close,
-      open: item.open,
-      high: item.high,
-      low: item.low
+      price: item.close
     }));
   };
   
@@ -131,35 +105,112 @@ export function EnhancedTradingChart({
       macd: Math.sin(index * 0.1) * 20,
       signal: Math.sin(index * 0.1 + 1) * 15,
       histogram: Math.sin(index * 0.1) * 20 - Math.sin(index * 0.1 + 1) * 15,
-      // Add a color property to determine the bar color
       histogramColor: Math.sin(index * 0.1) * 20 - Math.sin(index * 0.1 + 1) * 15 >= 0 ? "#22c55e" : "#ef4444"
     }));
   };
   
-  const getInsightIcon = (priority: string) => {
-    switch(priority) {
-      case 'high':
-        return <BrainCircuit className="h-4 w-4 text-destructive" />;
-      case 'medium':
-        return <BrainCircuit className="h-4 w-4 text-amber-500" />;
-      default:
-        return <BrainCircuit className="h-4 w-4 text-muted-foreground" />;
+  const renderTabs = () => {
+    const tabs = [
+      { id: 'price', label: 'Preço' },
+      { id: 'volume', label: 'Volume' }
+    ];
+    
+    if (hasRsiIndicator) {
+      tabs.push({ id: 'rsi', label: 'RSI' });
     }
+    
+    if (hasMacdIndicator) {
+      tabs.push({ id: 'macd', label: 'MACD' });
+    }
+    
+    return (
+      <TabsList>
+        {tabs.map(tab => (
+          <TabsTrigger key={tab.id} value={tab.id}>{tab.label}</TabsTrigger>
+        ))}
+      </TabsList>
+    );
   };
   
-  const formatTimeAgo = (timestamp: string) => {
-    const date = new Date(timestamp);
-    const now = new Date();
-    const diffMinutes = Math.floor((now.getTime() - date.getTime()) / 60000);
-    
-    if (diffMinutes < 1) return "agora";
-    if (diffMinutes < 60) return `${diffMinutes}m atrás`;
-    
-    const diffHours = Math.floor(diffMinutes / 60);
-    if (diffHours < 24) return `${diffHours}h atrás`;
-    
-    const diffDays = Math.floor(diffHours / 24);
-    return `${diffDays}d atrás`;
+  const renderCandlestickChart = (data: any[]) => {
+    return (
+      <ComposedChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted-foreground))" opacity={0.1} />
+        <XAxis 
+          dataKey="time" 
+          tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
+          axisLine={{ stroke: 'hsl(var(--muted-foreground))', opacity: 0.2 }}
+          tickLine={false}
+        />
+        <YAxis 
+          domain={['dataMin', 'dataMax']}
+          tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
+          axisLine={{ stroke: 'hsl(var(--muted-foreground))', opacity: 0.2 }}
+          tickLine={false}
+          orientation="right"
+        />
+        <Tooltip 
+          formatter={(value: number) => [value.toLocaleString('pt-BR'), '']}
+          contentStyle={{
+            backgroundColor: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--border))',
+            borderRadius: '4px',
+          }}
+          labelFormatter={(label) => `Time: ${label}`}
+        />
+        
+        {/* Candle wicks (high-low lines) */}
+        {data.map((entry, index) => (
+          <Scatter
+            key={`wick-${index}`}
+            name="Wick"
+            data={[{ x: index, y: entry.low, high: entry.high }]}
+            line={{ stroke: entry.gain ? '#22c55e' : '#ef4444' }}
+            lineType="vertor"
+            shape={(props) => {
+              const { cx, cy, height, width, payload } = props;
+              return (
+                <line
+                  x1={cx}
+                  y1={cy}
+                  x2={cx}
+                  y2={cy - (payload.high - payload.y)}
+                  stroke={payload.gain ? '#22c55e' : '#ef4444'}
+                  strokeWidth={1}
+                />
+              );
+            }}
+          />
+        ))}
+        
+        {/* Candle bodies */}
+        <Bar
+          dataKey="open"
+          fill="transparent"
+          stroke="transparent"
+          shape={(props) => {
+            const { x, y, width, height, gain } = props;
+            const candleX = x - 4;
+            const candleWidth = 8;
+            const openY = props.y;
+            const closeY = props.y - height;
+            const candleHeight = Math.abs(closeY - openY);
+            const candleY = Math.min(openY, closeY);
+            
+            return (
+              <rect
+                x={candleX}
+                y={candleY}
+                width={candleWidth}
+                height={candleHeight || 1} // Min height of 1px
+                fill={gain ? '#22c55e' : '#ef4444'}
+                stroke={gain ? '#22c55e' : '#ef4444'}
+              />
+            );
+          }}
+        />
+      </ComposedChart>
+    );
   };
   
   return (
@@ -180,28 +231,13 @@ export function EnhancedTradingChart({
                   variant="outline" 
                   className={`ml-2 ${priceChange >= 0 ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}
                 >
-                  {priceChange >= 0 ? <ArrowUpRight className="h-3 w-3 mr-0.5" /> : <ArrowDownRight className="h-3 w-3 mr-0.5" />}
+                  {priceChange >= 0 ? <ChevronUp className="h-3 w-3 mr-0.5" /> : <ChevronDown className="h-3 w-3 mr-0.5" />}
                   {Math.abs(priceChange).toFixed(2)}
                 </Badge>
               </div>
             </div>
             
             <div className="flex items-center space-x-2">
-              <Button 
-                variant={isAiActive ? "default" : "outline"} 
-                size="sm"
-                className={`${isAiActive ? 'animate-pulse-blue' : ''}`}
-                onClick={() => setIsAiActive(!isAiActive)}
-              >
-                <Brain className="h-4 w-4 mr-1" />
-                IA
-                {isAiActive ? (
-                  <Pause className="h-3 w-3 ml-1" />
-                ) : (
-                  <Play className="h-3 w-3 ml-1" />
-                )}
-              </Button>
-              
               <Select value={timeframe} onValueChange={handleTimeframeChange}>
                 <SelectTrigger className="w-24 h-8">
                   <SelectValue placeholder="Timeframe" />
@@ -218,127 +254,41 @@ export function EnhancedTradingChart({
               </Select>
               
               <div className="flex border rounded-md overflow-hidden">
-                <Button 
-                  variant={chartType === 'candlestick' ? 'secondary' : 'ghost'} 
-                  size="sm"
-                  className="rounded-none border-none px-2 h-8"
+                <button 
+                  className={`px-2 h-8 flex items-center justify-center ${chartType === 'candlestick' ? 'bg-secondary' : 'bg-transparent'}`}
                   onClick={() => setChartType('candlestick')}
                 >
                   <CandlestickChart className="h-4 w-4" />
-                </Button>
-                <Button 
-                  variant={chartType === 'line' ? 'secondary' : 'ghost'} 
-                  size="sm"
-                  className="rounded-none border-none px-2 h-8"
+                </button>
+                <button 
+                  className={`px-2 h-8 flex items-center justify-center ${chartType === 'line' ? 'bg-secondary' : 'bg-transparent'}`}
                   onClick={() => setChartType('line')}
                 >
                   <LineChartIcon className="h-4 w-4" />
-                </Button>
+                </button>
               </div>
-              
-              <Button 
-                variant="outline" 
-                size="icon" 
-                className="h-8 w-8"
-                onClick={() => setShowSidebar(!showSidebar)}
-              >
-                <PanelRight className="h-4 w-4" />
-              </Button>
-              
-              <Button variant="outline" size="icon" className="h-8 w-8">
-                <Maximize2 className="h-4 w-4" />
-              </Button>
             </div>
           </div>
           
-          <div className="flex gap-4 h-[calc(100vh-220px)]">
-            <div className={`flex-1 ${showSidebar ? 'w-3/4' : 'w-full'}`}>
-              <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full">
-                <TabsList>
-                  <TabsTrigger value="price">Preço</TabsTrigger>
-                  <TabsTrigger value="volume">Volume</TabsTrigger>
-                  <TabsTrigger value="rsi">RSI</TabsTrigger>
-                  <TabsTrigger value="macd">MACD</TabsTrigger>
-                </TabsList>
-                
-                <TabsContent value="price" className="h-[calc(100%-40px)]">
-                  <ChartContainer 
-                    className="h-full"
-                    config={{
-                      price: { label: "Price" },
-                      support: { 
-                        color: "#22c55e", 
-                        label: "Support"  
-                      },
-                      resistance: { 
-                        color: "#ef4444", 
-                        label: "Resistance" 
-                      }
-                    }}
-                  >
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart 
-                        data={formatPriceData(data)} 
-                        margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-                      >
-                        <defs>
-                          <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
-                            <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted-foreground))" opacity={0.1} />
-                        <XAxis 
-                          dataKey="time" 
-                          tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
-                          axisLine={{ stroke: 'hsl(var(--muted-foreground))', opacity: 0.2 }}
-                          tickLine={false}
-                        />
-                        <YAxis 
-                          domain={['dataMin - 100', 'dataMax + 100']}
-                          tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
-                          axisLine={{ stroke: 'hsl(var(--muted-foreground))', opacity: 0.2 }}
-                          tickLine={false}
-                          orientation="right"
-                        />
-                        <ChartTooltip
-                          content={<ChartTooltipContent />}
-                        />
-                        <Area 
-                          type="monotone" 
-                          dataKey="price" 
-                          stroke="hsl(var(--primary))" 
-                          strokeWidth={2}
-                          fillOpacity={1}
-                          fill="url(#colorPrice)" 
-                        />
-                        
-                        {levels.map((level, index) => (
-                          <ReferenceLine 
-                            key={index} 
-                            y={level.price} 
-                            stroke={level.type === 'support' ? "#22c55e" : "#ef4444"} 
-                            strokeDasharray={level.strength === 'strong' ? "0" : "3 3"}
-                            strokeWidth={level.strength === 'strong' ? 2 : 1}
-                            label={{ 
-                              value: `${level.type === 'support' ? 'S' : 'R'}: ${level.price}`, 
-                              fill: level.type === 'support' ? "#22c55e" : "#ef4444",
-                              fontSize: 10,
-                              position: 'right'
-                            }}
-                          />
-                        ))}
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </ChartContainer>
-                </TabsContent>
-                
-                <TabsContent value="volume" className="h-[calc(100%-40px)]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart 
-                      data={formatVolumeData(data)} 
+          <div className="flex-1 h-[calc(100vh-220px)]">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full">
+              {renderTabs()}
+              
+              <TabsContent value="price" className="h-[calc(100%-40px)]">
+                <ResponsiveContainer width="100%" height="100%">
+                  {chartType === 'candlestick' ? (
+                    renderCandlestickChart(formatCandleData(data))
+                  ) : (
+                    <AreaChart 
+                      data={formatPriceData(data)} 
                       margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
                     >
+                      <defs>
+                        <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+                          <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted-foreground))" opacity={0.1} />
                       <XAxis 
                         dataKey="time" 
@@ -347,28 +297,70 @@ export function EnhancedTradingChart({
                         tickLine={false}
                       />
                       <YAxis 
+                        domain={['dataMin - 100', 'dataMax + 100']}
                         tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
                         axisLine={{ stroke: 'hsl(var(--muted-foreground))', opacity: 0.2 }}
                         tickLine={false}
                         orientation="right"
                       />
                       <Tooltip 
-                        formatter={(value: number) => [value.toLocaleString('pt-BR'), 'Volume']}
+                        formatter={(value: number) => [value.toLocaleString('pt-BR'), 'Preço']}
                         contentStyle={{
                           backgroundColor: 'hsl(var(--card))',
                           border: '1px solid hsl(var(--border))',
                           borderRadius: '4px',
                         }}
                       />
-                      <Bar 
-                        dataKey="volume" 
-                        fill="hsl(var(--primary))" 
-                        radius={[2, 2, 0, 0]}
+                      <Area 
+                        type="monotone" 
+                        dataKey="price" 
+                        stroke="hsl(var(--primary))" 
+                        strokeWidth={2}
+                        fillOpacity={1}
+                        fill="url(#colorPrice)" 
                       />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </TabsContent>
-                
+                    </AreaChart>
+                  )}
+                </ResponsiveContainer>
+              </TabsContent>
+              
+              <TabsContent value="volume" className="h-[calc(100%-40px)]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart 
+                    data={formatVolumeData(data)} 
+                    margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted-foreground))" opacity={0.1} />
+                    <XAxis 
+                      dataKey="time" 
+                      tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
+                      axisLine={{ stroke: 'hsl(var(--muted-foreground))', opacity: 0.2 }}
+                      tickLine={false}
+                    />
+                    <YAxis 
+                      tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
+                      axisLine={{ stroke: 'hsl(var(--muted-foreground))', opacity: 0.2 }}
+                      tickLine={false}
+                      orientation="right"
+                    />
+                    <Tooltip 
+                      formatter={(value: number) => [value.toLocaleString('pt-BR'), 'Volume']}
+                      contentStyle={{
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: '4px',
+                      }}
+                    />
+                    <Bar 
+                      dataKey="volume" 
+                      fill="hsl(var(--primary))" 
+                      radius={[2, 2, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </TabsContent>
+              
+              {hasRsiIndicator && (
                 <TabsContent value="rsi" className="h-[calc(100%-40px)]">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart 
@@ -409,7 +401,9 @@ export function EnhancedTradingChart({
                     </LineChart>
                   </ResponsiveContainer>
                 </TabsContent>
-                
+              )}
+              
+              {hasMacdIndicator && (
                 <TabsContent value="macd" className="h-[calc(100%-40px)]">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart 
@@ -459,7 +453,6 @@ export function EnhancedTradingChart({
                         name="Histogram"
                         isAnimationActive={false}
                         shape={(props) => {
-                          // Custom shape to handle dynamic fill color based on the data
                           const { x, y, width, height, payload } = props;
                           return (
                             <rect
@@ -475,103 +468,8 @@ export function EnhancedTradingChart({
                     </LineChart>
                   </ResponsiveContainer>
                 </TabsContent>
-              </Tabs>
-            </div>
-            
-            {showSidebar && (
-              <div className="w-1/4 h-full overflow-auto">
-                <Card className="h-full">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <BrainCircuit className="h-5 w-5" />
-                      AI Trade Assistant
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4 py-3">
-                    <div className="space-y-3">
-                      <h4 className="text-sm font-medium">Indicadores Técnicos</h4>
-                      <div className="grid grid-cols-2 gap-2">
-                        {indicatorData.map((indicator, index) => (
-                          <div 
-                            key={index} 
-                            className="flex flex-col p-2 rounded-md bg-muted/50 border border-border"
-                          >
-                            <span className="text-xs text-muted-foreground">{indicator.name}</span>
-                            <span className="font-medium">{indicator.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    
-                    <Separator />
-                    
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-center">
-                        <h4 className="text-sm font-medium flex items-center gap-2">
-                          <MousePointerClick className="h-4 w-4" />
-                          Níveis-Chave
-                        </h4>
-                      </div>
-                      
-                      <div className="space-y-2">
-                        {levels.map((level, index) => (
-                          <div 
-                            key={index}
-                            className="flex justify-between items-center rounded-md p-2 hover:bg-muted/50 transition-colors"
-                          >
-                            <div className="flex items-center gap-2">
-                              <div 
-                                className={`w-2 h-2 rounded-full ${
-                                  level.type === 'support' ? 'bg-green-500' : 'bg-red-500'
-                                }`}
-                              />
-                              <span className="text-sm capitalize">{level.type}</span>
-                            </div>
-                            <span className="font-medium">{level.price}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    
-                    <Separator />
-                    
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-center">
-                        <h4 className="text-sm font-medium flex items-center gap-2">
-                          <BrainCircuit className="h-4 w-4" />
-                          Insights da IA
-                        </h4>
-                        <Badge variant="outline" className="text-xs">{aiInsights.length} novos</Badge>
-                      </div>
-                      
-                      <div className="space-y-3">
-                        {aiInsights.map((insight, index) => (
-                          <div 
-                            key={index} 
-                            className="flex items-start gap-2 text-sm p-2 rounded-md hover:bg-muted/40 transition-colors"
-                          >
-                            <div className="mt-0.5">
-                              {getInsightIcon(insight.priority)}
-                            </div>
-                            <div className="flex-1">
-                              <p>{insight.text}</p>
-                              <p className="text-xs text-muted-foreground mt-1">{formatTimeAgo(insight.timestamp)}</p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    
-                    <div className="pt-2">
-                      <Button variant="outline" className="w-full flex gap-2 items-center">
-                        <Layers className="h-4 w-4" />
-                        Ver Análise Completa
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            )}
+              )}
+            </Tabs>
           </div>
         </div>
       </CardContent>

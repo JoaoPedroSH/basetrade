@@ -4,11 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BarChart, Brain, Code, Eye, LineChart, ArrowUpRight, ArrowDownRight, Plus, BrainCircuit, AlertCircle, TrendingUp } from 'lucide-react';
+import { Brain, Code, BrainCircuit, AlertCircle, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { CreateTradeModal } from '@/components/Modals/CreateTradeModal';
-import { OperationsList } from '@/components/Operations/OperationsList';
 import { cn } from '@/lib/utils';
 
 interface StrategyDetailProps {
@@ -137,15 +136,16 @@ sobre possíveis divergências.`;
           </div>
           
           <div className="flex flex-col gap-3">
-            <Button
-              onClick={onSimulateAnalysis}
-              className="w-full"
-            >
-              Simular Nova Análise (Demo)
-            </Button>
+            {onSimulateAnalysis && (
+              <Button
+                onClick={onSimulateAnalysis}
+                className="w-full"
+              >
+                Simular Nova Análise (Demo)
+              </Button>
+            )}
             
             <Button variant="outline" className="w-full flex gap-2 items-center">
-              <Eye className="h-4 w-4" />
               Ver Análise Completa
             </Button>
           </div>

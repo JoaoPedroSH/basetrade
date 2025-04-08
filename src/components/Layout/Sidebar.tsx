@@ -1,7 +1,7 @@
 
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { LayoutDashboard, LineChart, Settings, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -28,10 +28,17 @@ const menuItems = [
 
 export function Sidebar() {
   const location = useLocation();
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  useEffect(() => {
+    const savedState = localStorage.getItem("sidebar:state");
+    if (savedState !== null) {
+      setIsExpanded(savedState === "true");
+    }
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("isAuthenticated");
@@ -41,6 +48,14 @@ export function Sidebar() {
     });
     navigate("/login");
     window.dispatchEvent(new Event("storage"));
+  };
+
+  const toggleSidebar = () => {
+    const newState = !isExpanded;
+    setIsExpanded(newState);
+    localStorage.setItem("sidebar:state", String(newState));
+    window.dispatchEvent(new Event("storage"));
+    window.dispatchEvent(new Event("sidebar:toggle"));
   };
 
   return (
@@ -104,7 +119,7 @@ export function Sidebar() {
             variant="ghost"
             size="icon"
             className="mt-2 w-full h-12 rounded-md"
-            onClick={() => setIsExpanded(!isExpanded)}
+            onClick={toggleSidebar}
           >
             <div className="w-5 h-5 flex items-center justify-center">
               {isExpanded ? "«" : "»"}
