@@ -1,7 +1,6 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { BadgeDelta } from "@tremor/react";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -36,16 +35,22 @@ export function EnhancedTradingChart({
   onTimeframeChange
 }: EnhancedTradingChartProps) {
   const [chartType, setChartType] = useState<'candlestick' | 'line'>('candlestick');
-  const [timeframe, setTimeframe] = useState<string>('1h');
+  const [timeframe, setTimeframe] = useState<string>(strategy?.timeframe || '1h');
   const [activeTab, setActiveTab] = useState('price');
   
   const [currentPrice, setCurrentPrice] = useState(data[data.length - 1]?.close || 0);
   const [priceChange, setPriceChange] = useState(0);
   
-  // Filtrar indicadores ativos na estratégia
+  // Filter active indicators in the strategy
   const activeIndicators = strategy?.indicators || [];
   const hasRsiIndicator = activeIndicators.some(ind => ind.type.toLowerCase().includes('rsi'));
   const hasMacdIndicator = activeIndicators.some(ind => ind.type.toLowerCase().includes('macd'));
+  
+  useEffect(() => {
+    if (strategy?.timeframe) {
+      setTimeframe(strategy.timeframe);
+    }
+  }, [strategy?.timeframe]);
   
   useEffect(() => {
     const interval = setInterval(() => {
@@ -80,7 +85,7 @@ export function EnhancedTradingChart({
       high: item.high,
       low: item.low,
       close: item.close,
-      // Para candle colorido
+      // For colored candle
       gain: item.close >= item.open,
     }));
   };
@@ -164,11 +169,11 @@ export function EnhancedTradingChart({
           <Scatter
             key={`wick-${index}`}
             name="Wick"
-            data={[{ x: index, y: entry.low, high: entry.high }]}
+            data={[{ x: index, y: entry.low, high: entry.high, gain: entry.gain }]}
             line={{ stroke: entry.gain ? '#22c55e' : '#ef4444' }}
             lineType="joint"
             shape={(props) => {
-              const { cx, cy, height, width, payload } = props;
+              const { cx, cy, payload } = props;
               return (
                 <line
                   x1={cx}
@@ -238,20 +243,26 @@ export function EnhancedTradingChart({
             </div>
             
             <div className="flex items-center space-x-2">
-              <Select value={timeframe} onValueChange={handleTimeframeChange}>
-                <SelectTrigger className="w-24 h-8">
-                  <SelectValue placeholder="Timeframe" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1m">1m</SelectItem>
-                  <SelectItem value="5m">5m</SelectItem>
-                  <SelectItem value="15m">15m</SelectItem>
-                  <SelectItem value="30m">30m</SelectItem>
-                  <SelectItem value="1h">1h</SelectItem>
-                  <SelectItem value="4h">4h</SelectItem>
-                  <SelectItem value="1d">1d</SelectItem>
-                </SelectContent>
-              </Select>
+              {strategy?.timeframe ? (
+                <div className="px-3 py-1 border rounded-md text-sm">
+                  {strategy.timeframe}
+                </div>
+              ) : (
+                <Select value={timeframe} onValueChange={handleTimeframeChange}>
+                  <SelectTrigger className="w-24 h-8">
+                    <SelectValue placeholder="Timeframe" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1m">1m</SelectItem>
+                    <SelectItem value="5m">5m</SelectItem>
+                    <SelectItem value="15m">15m</SelectItem>
+                    <SelectItem value="30m">30m</SelectItem>
+                    <SelectItem value="1h">1h</SelectItem>
+                    <SelectItem value="4h">4h</SelectItem>
+                    <SelectItem value="1d">1d</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
               
               <div className="flex border rounded-md overflow-hidden">
                 <button 

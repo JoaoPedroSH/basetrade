@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Trade } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, Plus, Filter, SortDesc } from 'lucide-react';
+import { Download, Plus } from 'lucide-react';
 import { OperationsTable } from './OperationsTable';
 import { mockTrades } from '@/lib/mock-data';
 import { CreateTradeModal } from '@/components/Modals/CreateTradeModal';
@@ -35,14 +35,6 @@ export function OperationsList({ strategyId }: OperationsListProps) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <CardTitle className="text-base">Operações Recentes</CardTitle>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" className="h-8 flex gap-2 items-center">
-              <Filter className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Filtrar</span>
-            </Button>
-            <Button variant="outline" size="sm" className="h-8 flex gap-2 items-center">
-              <SortDesc className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Ordenar</span>
-            </Button>
             <Button 
               variant="outline" 
               size="sm" 
