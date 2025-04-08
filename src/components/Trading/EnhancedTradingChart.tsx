@@ -166,7 +166,7 @@ export function EnhancedTradingChart({
             name="Wick"
             data={[{ x: index, y: entry.low, high: entry.high }]}
             line={{ stroke: entry.gain ? '#22c55e' : '#ef4444' }}
-            lineType="vertor"
+            lineType="joint"
             shape={(props) => {
               const { cx, cy, height, width, payload } = props;
               return (
