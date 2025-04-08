@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { IndicatorType, TimeFrame, AssetType } from "@/lib/types";
+import { IndicatorType, TimeFrame, AssetType, Strategy } from "@/lib/types";
 import { Check, ChevronsUpDown, X, Plus } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
@@ -39,9 +39,10 @@ interface CreateStrategyModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreateStrategy: (strategy: any) => void;
+  initialStrategy?: Strategy;
 }
 
-export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: CreateStrategyModalProps) {
+export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initialStrategy }: CreateStrategyModalProps) {
   const { toast } = useToast();
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
@@ -56,6 +57,26 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
     entryConditions: '',
     exitConditions: '',
   });
+  
+  useEffect(() => {
+    if (initialStrategy) {
+      setFormData({
+        id: initialStrategy.id,
+        name: initialStrategy.name || '',
+        description: initialStrategy.description || '',
+        assets: initialStrategy.assets || [],
+        timeframe: initialStrategy.timeframe || '1h',
+        indicators: initialStrategy.indicators?.map(ind => ind.type) || [],
+        riskPercentage: initialStrategy.riskPercentage || 1,
+        stopLossPercentage: initialStrategy.stopLossPercentage || 2,
+        takeProfitPercentage: initialStrategy.takeProfitPercentage || 3,
+        entryConditions: initialStrategy.entryConditions || '',
+        exitConditions: initialStrategy.exitConditions || '',
+        createdAt: initialStrategy.createdAt,
+        updatedAt: new Date(),
+      });
+    }
+  }, [initialStrategy]);
   
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({
@@ -108,30 +129,38 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
     
     const newStrategy = {
       ...formData,
-      id: Math.random().toString(36).substring(2, 11),
-      createdAt: new Date(),
+      id: formData.id || Math.random().toString(36).substring(2, 11),
+      indicators: formData.indicators.map(indicator => ({
+        id: Math.random().toString(36).substring(2, 9),
+        type: indicator,
+        parameters: {}
+      })),
+      createdAt: formData.createdAt || new Date(),
       updatedAt: new Date(),
     };
     
     onCreateStrategy(newStrategy);
     
     toast({
-      title: "Estratégia criada",
-      description: `A estratégia "${formData.name}" foi criada com sucesso.`,
+      title: initialStrategy ? "Estratégia atualizada" : "Estratégia criada",
+      description: `A estratégia "${formData.name}" foi ${initialStrategy ? 'atualizada' : 'criada'} com sucesso.`,
     });
     
-    setFormData({
-      name: '',
-      description: '',
-      assets: [],
-      timeframe: '1h',
-      indicators: [],
-      riskPercentage: 1,
-      stopLossPercentage: 2,
-      takeProfitPercentage: 3,
-      entryConditions: '',
-      exitConditions: '',
-    });
+    if (!initialStrategy) {
+      setFormData({
+        name: '',
+        description: '',
+        assets: [],
+        timeframe: '1h',
+        indicators: [],
+        riskPercentage: 1,
+        stopLossPercentage: 2,
+        takeProfitPercentage: 3,
+        entryConditions: '',
+        exitConditions: '',
+      });
+    }
+    
     setStep(1);
     onClose();
   };
@@ -277,7 +306,7 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
                         onClick={() => handleRemoveIndicator(indicator)}
                         className="ml-1 rounded-full h-4 w-4 inline-flex items-center justify-center hover:bg-muted"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-3.5 w-3.5" />
                       </button>
                     </Badge>
                   ))}
@@ -425,9 +454,11 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
-          <DialogTitle>Nova Estratégia de Trading</DialogTitle>
+          <DialogTitle>{initialStrategy ? 'Editar Estratégia' : 'Nova Estratégia de Trading'}</DialogTitle>
           <DialogDescription>
-            Configure sua estratégia de trading para análise automática.
+            {initialStrategy 
+              ? 'Atualize as configurações da sua estratégia de trading.' 
+              : 'Configure sua estratégia de trading para análise automática.'}
           </DialogDescription>
         </DialogHeader>
         
@@ -479,7 +510,7 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy }: Creat
             </Button>
           ) : (
             <Button onClick={handleSubmit}>
-              Criar Estratégia
+              {initialStrategy ? 'Atualizar Estratégia' : 'Criar Estratégia'}
             </Button>
           )}
         </DialogFooter>
