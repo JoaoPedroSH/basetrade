@@ -76,7 +76,7 @@ const Strategies = () => {
                     <EnhancedTradingChart 
                       data={mockBTCChartData} 
                       symbol={selectedStrategy.assets[0] || "BTCUSDT"} 
-                      name="Bitcoin / USDT" 
+                      name={`${selectedStrategy.assets[0]} / USDT`} 
                       onTimeframeChange={(tf) => console.log(`Timeframe changed to ${tf}`)}
                     />
                   </TabsContent>

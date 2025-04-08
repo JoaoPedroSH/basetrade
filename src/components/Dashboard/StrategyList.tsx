@@ -31,9 +31,9 @@ export function StrategyList({ strategies, onNewStrategy }: StrategyListProps) {
                   <BrainCircuit className="h-5 w-5 text-primary" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-medium">{strategy.name}</span>
+                  <span className="font-medium">{strategy.assets[0] || ""}</span>
                   <span className="text-xs text-muted-foreground line-clamp-1">
-                    {strategy.description}
+                    {strategy.name}
                   </span>
                 </div>
               </div>

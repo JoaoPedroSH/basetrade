@@ -29,6 +29,8 @@ export function StrategyCard({ strategy, isSelected = false, onClick, onToggleRu
     }
   };
 
+  const primaryAsset = strategy.assets[0] || '';
+
   return (
     <div 
       className={cn(
@@ -59,8 +61,8 @@ export function StrategyCard({ strategy, isSelected = false, onClick, onToggleRu
           <Cpu className="h-5 w-5 text-primary" />
         </div>
         <div className="flex flex-col">
-          <span className="font-medium">{strategy.name}</span>
-          <span className="text-xs text-muted-foreground line-clamp-1">{strategy.assets.join(', ')} • {strategy.timeframe}</span>
+          <span className="font-medium">{primaryAsset}</span>
+          <span className="text-xs text-muted-foreground line-clamp-1">{strategy.name} • {strategy.timeframe}</span>
         </div>
       </div>
 

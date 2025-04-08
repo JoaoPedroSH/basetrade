@@ -47,6 +47,8 @@ export function StrategyDetail({ strategy, onSimulateAnalysis }: StrategyDetailP
   
   const [processingStatus] = useState(78);
   
+  const primaryAsset = strategy.assets[0] || '';
+  
   const aiPrompt = `analisar ${strategy.assets.join('/')} no timeframe de 
 ${strategy.timeframe} utilizando indicadores RSI, 
 MACD e Volume. Identificar padrões de candle 
@@ -98,7 +100,7 @@ sobre possíveis divergências.`;
           <Progress value={processingStatus} className="h-2" />
           
           <div className="bg-muted/30 rounded-md p-3 text-sm">
-            <span className="text-muted-foreground">Analisando padrões de price action e volume em {strategy.assets.join('/')}</span>
+            <span className="text-muted-foreground">Analisando padrões de price action e volume em {primaryAsset}</span>
           </div>
           
           <div className="space-y-3">
