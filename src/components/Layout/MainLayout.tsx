@@ -30,14 +30,14 @@ export function MainLayout({ children }: MainLayoutProps) {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col overflow-hidden">
       <Sidebar />
       <div className={cn(
-        "flex-1 w-full transition-all duration-300",
+        "flex-1 transition-all duration-300 overflow-hidden",
         isMobile ? "ml-16" : (isExpanded ? "ml-64" : "ml-16")
       )}>
         <Header />
-        <main className="p-4 sm:p-6 w-full">
+        <main className="p-4 sm:p-6 max-w-full overflow-x-hidden">
           {children}
         </main>
       </div>
