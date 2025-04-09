@@ -93,7 +93,7 @@ const Index = () => {
 
   return (
     <MainLayout>
-      <div className="flex flex-col space-y-6">
+      <div className="flex flex-col space-y-4 max-w-full overflow-hidden">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <h1 className="text-2xl font-bold">Painel de Controle</h1>
           <div className="flex space-x-2">
@@ -104,13 +104,13 @@ const Index = () => {
           </div>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-1 space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-1 space-y-3">
             <h2 className="text-lg font-medium">Minhas Estratégias</h2>
             
             <div className="relative">
-              <ScrollArea className="h-[400px] rounded-md border">
-                <div className="space-y-3 p-4">
+              <ScrollArea className="h-[350px] rounded-md border">
+                <div className="space-y-3 p-3">
                   {safeStrategies.map((strategy) => (
                     <StrategyCard 
                       key={strategy.id}
@@ -125,9 +125,9 @@ const Index = () => {
             </div>
           </div>
           
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2">
             {selectedStrategy ? (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <Tabs defaultValue="details">
                   <TabsList className="w-full">
                     <TabsTrigger value="details" className="flex-1">Detalhes</TabsTrigger>
@@ -173,7 +173,7 @@ const Index = () => {
                               <CardHeader className="pb-2">
                                 <CardTitle className="text-base">Gráfico da Estratégia</CardTitle>
                               </CardHeader>
-                              <CardContent>
+                              <CardContent className="p-2 sm:p-4 overflow-hidden">
                                 <EnhancedTradingChart 
                                   data={mockBTCChartData} 
                                   symbol={selectedStrategy.assets[0] || "BTCUSDT"} 
@@ -252,7 +252,7 @@ const Index = () => {
                                     <p className="text-sm text-muted-foreground">{selectedStrategy.exitConditions}</p>
                                   </div>
                                   
-                                  <div className="flex space-x-2 pt-4">
+                                  <div className="flex flex-wrap gap-2 pt-4">
                                     <Button
                                       onClick={() => setIsEditModalOpen(true)}
                                       className="flex gap-2 items-center"
@@ -296,7 +296,7 @@ const Index = () => {
           </div>
         </div>
         
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           <div className="col-span-1">
             <Card>
               <CardHeader className="pb-2">
@@ -308,7 +308,7 @@ const Index = () => {
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-2 sm:p-4 overflow-x-auto">
                 <OperationsList />
               </CardContent>
             </Card>
@@ -325,13 +325,14 @@ const Index = () => {
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-2 sm:p-4">
                 <EconomicCalendar events={economicEvents || []} />
               </CardContent>
             </Card>
           </div>
         </div>
 
+        {/* Modals */}
         <CreateStrategyModal 
           isOpen={showCreateStrategyModal} 
           onClose={() => setShowCreateStrategyModal(false)}
