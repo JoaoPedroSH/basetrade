@@ -1,7 +1,6 @@
 
 import { useState } from 'react';
 import { Trade } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Download, Plus } from 'lucide-react';
 import { OperationsTable } from './OperationsTable';
