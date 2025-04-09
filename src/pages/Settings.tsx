@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/Layout/MainLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,12 +10,19 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { 
   Settings, Sliders, Clock, BrainCircuit, Bell, Shield, User, 
-  Key, FlaskConical, Bot, AlertTriangle 
+  Key, FlaskConical, Bot, AlertTriangle, Plus 
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { IndicatorType, AssetType } from "@/lib/types";
 import { Slider } from "@/components/ui/slider";
 import { AssetCreationModal } from "@/components/Modals/AssetCreationModal";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
 
 export default function SettingsPage() {
   const { toast } = useToast();
