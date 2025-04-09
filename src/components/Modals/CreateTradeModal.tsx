@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -20,6 +20,7 @@ import { mockAssets, mockStrategies } from "@/lib/mock-data";
 import { ChevronsUpDown, ArrowUpCircle, ArrowDownCircle } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
+import { Badge } from "@/components/ui/badge";
 
 interface CreateTradeModalProps {
   isOpen: boolean;
@@ -45,6 +46,24 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
     takeProfitPrice: 0,
     strategyId: strategyId || '',
   });
+  
+  // Se houver um strategyId, preenche automaticamente com o ativo da estratégia
+  useEffect(() => {
+    if (strategyId) {
+      const strategy = mockStrategies?.find(s => s.id === strategyId);
+      if (strategy && strategy.assets.length > 0) {
+        const assetId = strategy.assets[0];
+        const asset = mockAssets?.find(a => a.id === assetId);
+        if (asset) {
+          handleSelectAsset(assetId);
+        }
+      }
+      setFormData(prev => ({
+        ...prev,
+        strategyId
+      }));
+    }
+  }, [strategyId]);
   
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => {
@@ -152,6 +171,15 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
   const safeAssets = Array.isArray(mockAssets) ? mockAssets : [];
   const safeStrategies = Array.isArray(mockStrategies) ? mockStrategies : [];
   
+  const selectedStrategy = formData.strategyId 
+    ? safeStrategies.find(s => s.id === formData.strategyId) 
+    : null;
+
+  // If a strategy is selected, filter assets to only show the one from the strategy
+  const availableAssets = selectedStrategy && selectedStrategy.assets.length > 0
+    ? safeAssets.filter(asset => selectedStrategy.assets.includes(asset.id))
+    : safeAssets;
+  
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]">
@@ -165,20 +193,37 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
             <Label>Selecione o Ativo</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline" className="justify-between">
-                  {formData.assetSymbol ? formData.assetSymbol : "Selecione um ativo"}
-                  <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="p-0 w-[300px]" align="start">
-                <Command>
-                  <CommandInput placeholder="Buscar ativo..." className="h-9" />
-                  <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
-                  {safeAssets.length > 0 && (
+            {formData.assetId ? (
+              <div className="flex items-center gap-2 p-2 border rounded-md">
+                <Badge variant="secondary">{formData.assetSymbol}</Badge>
+                <span className="text-sm text-muted-foreground">
+                  {safeAssets.find(a => a.id === formData.assetId)?.name || ''}
+                </span>
+                {!selectedStrategy && (
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="ml-auto" 
+                    onClick={() => handleInputChange('assetId', '')}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="justify-between">
+                    Selecionar Ativo
+                    <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="p-0 w-[300px]" align="start">
+                  <Command>
+                    <CommandInput placeholder="Buscar ativo..." className="h-9" />
+                    <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
                     <CommandGroup>
-                      {safeAssets.map((asset) => (
+                      {availableAssets.length > 0 ? availableAssets.map((asset) => (
                         <CommandItem
                           key={asset.id}
                           onSelect={() => handleSelectAsset(asset.id)}
@@ -186,12 +231,14 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
                           <span className="font-medium">{asset.symbol}</span>
                           <span className="ml-2 text-muted-foreground text-sm">{asset.name}</span>
                         </CommandItem>
-                      ))}
+                      )) : (
+                        <CommandItem disabled>Nenhum ativo disponível</CommandItem>
+                      )}
                     </CommandGroup>
-                  )}
-                </Command>
-              </PopoverContent>
-            </Popover>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+            )}
           </div>
           
           <div className="grid gap-2">
@@ -331,25 +378,27 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
             )}
           </div>
           
-          <div className="grid gap-2 pt-2">
-            <Label htmlFor="strategy">Estratégia (opcional)</Label>
-            <Select 
-              value={formData.strategyId} 
-              onValueChange={(value) => handleInputChange('strategyId', value)}
-            >
-              <SelectTrigger id="strategy">
-                <SelectValue placeholder="Selecione uma estratégia" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Nenhuma</SelectItem>
-                {safeStrategies.length > 0 && safeStrategies.map((strategy) => (
-                  <SelectItem key={strategy.id} value={strategy.id}>
-                    {strategy.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {!strategyId && (
+            <div className="grid gap-2 pt-2">
+              <Label htmlFor="strategy">Estratégia (opcional)</Label>
+              <Select 
+                value={formData.strategyId} 
+                onValueChange={(value) => handleInputChange('strategyId', value)}
+              >
+                <SelectTrigger id="strategy">
+                  <SelectValue placeholder="Selecione uma estratégia" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Nenhuma</SelectItem>
+                  {safeStrategies.length > 0 && safeStrategies.map((strategy) => (
+                    <SelectItem key={strategy.id} value={strategy.id}>
+                      {strategy.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
         </div>
         
         <DialogFooter>

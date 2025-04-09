@@ -89,19 +89,18 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
     }));
   };
   
-  const handleAddAsset = (assetId: string) => {
-    if (!formData.assets.includes(assetId)) {
-      setFormData(prev => ({
-        ...prev,
-        assets: [...prev.assets, assetId]
-      }));
-    }
-  };
-  
-  const handleRemoveAsset = (assetId: string) => {
+  const handleSelectAsset = (assetId: string) => {
+    // Only allow one asset
     setFormData(prev => ({
       ...prev,
-      assets: prev.assets.filter(id => id !== assetId)
+      assets: [assetId]
+    }));
+  };
+  
+  const handleRemoveAsset = () => {
+    setFormData(prev => ({
+      ...prev,
+      assets: []
     }));
   };
   
@@ -176,7 +175,7 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
     if (step === 1 && (!formData.name || formData.assets.length === 0)) {
       toast({
         title: "Campos obrigatórios",
-        description: "Por favor, informe o nome da estratégia e selecione pelo menos um ativo.",
+        description: "Por favor, informe o nome da estratégia e selecione um ativo.",
         variant: "destructive",
       });
       return;
@@ -197,6 +196,10 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
   const prevStep = () => {
     setStep(prev => prev - 1);
   };
+  
+  const selectedAsset = formData.assets.length > 0 
+    ? mockAssets?.find(a => a.id === formData.assets[0]) 
+    : null;
   
   const renderStepContent = () => {
     switch (step) {
@@ -226,55 +229,53 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
               </div>
               
               <div className="grid gap-2">
-                <Label>Selecione os Ativos</Label>
-                <div className="flex flex-wrap gap-2 mb-2">
-                  {formData.assets.map(assetId => {
-                    const asset = mockAssets && mockAssets.find(a => a.id === assetId);
-                    return asset ? (
-                      <Badge key={assetId} variant="secondary" className="gap-1">
-                        {asset.symbol}
-                        <button 
-                          onClick={() => handleRemoveAsset(assetId)}
-                          className="ml-1 rounded-full h-4 w-4 inline-flex items-center justify-center hover:bg-muted"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </Badge>
-                    ) : null;
-                  })}
-                </div>
-                
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant="outline" className="justify-between">
-                      Adicionar Ativo
-                      <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="p-0 w-full" align="start">
-                    <Command>
-                      <CommandInput placeholder="Buscar ativo..." className="h-9" />
-                      <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
-                      <CommandGroup>
-                        {mockAssets && mockAssets.length > 0 ? mockAssets.map((asset) => (
-                          <CommandItem
-                            key={asset.id}
-                            onSelect={() => handleAddAsset(asset.id)}
-                            className="flex items-center justify-between"
-                          >
-                            <div>
-                              <span className="font-medium">{asset.symbol}</span>
-                              <span className="ml-2 text-muted-foreground text-sm">{asset.name}</span>
-                            </div>
-                            <Badge variant="outline">{asset.type}</Badge>
-                          </CommandItem>
-                        )) : (
-                          <CommandItem disabled>Nenhum ativo disponível</CommandItem>
-                        )}
-                      </CommandGroup>
-                    </Command>
-                  </PopoverContent>
-                </Popover>
+                <Label>Selecione o Ativo</Label>
+                {selectedAsset ? (
+                  <div className="flex items-center gap-2 p-2 border rounded-md">
+                    <Badge variant="secondary" className="gap-1">
+                      {selectedAsset.symbol}
+                      <button 
+                        onClick={handleRemoveAsset}
+                        className="ml-1 rounded-full h-4 w-4 inline-flex items-center justify-center hover:bg-muted"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </Badge>
+                    <span className="text-sm text-muted-foreground">{selectedAsset.name}</span>
+                  </div>
+                ) : (
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className="justify-between">
+                        Selecionar Ativo
+                        <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="p-0 w-full" align="start">
+                      <Command>
+                        <CommandInput placeholder="Buscar ativo..." className="h-9" />
+                        <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
+                        <CommandGroup>
+                          {mockAssets && mockAssets.length > 0 ? mockAssets.map((asset) => (
+                            <CommandItem
+                              key={asset.id}
+                              onSelect={() => handleSelectAsset(asset.id)}
+                              className="flex items-center justify-between"
+                            >
+                              <div>
+                                <span className="font-medium">{asset.symbol}</span>
+                                <span className="ml-2 text-muted-foreground text-sm">{asset.name}</span>
+                              </div>
+                              <Badge variant="outline">{asset.type}</Badge>
+                            </CommandItem>
+                          )) : (
+                            <CommandItem disabled>Nenhum ativo disponível</CommandItem>
+                          )}
+                        </CommandGroup>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+                )}
               </div>
               
               <div className="grid gap-2">
@@ -431,12 +432,9 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
                     <dd>{formData.timeframe}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">Ativos:</dt>
+                    <dt className="text-muted-foreground">Ativo:</dt>
                     <dd>
-                      {formData.assets.map(id => {
-                        const asset = mockAssets && mockAssets.find(a => a.id === id);
-                        return asset?.symbol;
-                      }).join(', ')}
+                      {selectedAsset?.symbol || "Nenhum ativo selecionado"}
                     </dd>
                   </div>
                   <div>
