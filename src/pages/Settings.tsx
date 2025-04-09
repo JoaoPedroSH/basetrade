@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { 
   Settings, Sliders, Clock, BrainCircuit, Bell, Shield, User, 
-  Key, FlaskConical, Bot, AlertTriangle, Plus 
+  Key, CircleDollarSign, Bot, AlertTriangle, Plus 
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { IndicatorType, AssetType } from "@/lib/types";
@@ -219,8 +219,8 @@ export default function SettingsPage() {
                     value="test-assets"
                     className="justify-start text-left px-3 py-2 h-9"
                   >
-                    <FlaskConical className="h-4 w-4 mr-2" />
-                    Ativos de Teste
+                    <CircleDollarSign className="h-4 w-4 mr-2" />
+                    Ativos
                   </TabsTrigger>
                   <TabsTrigger
                     value="notifications"
@@ -617,20 +617,20 @@ export default function SettingsPage() {
               
               <TabsContent value="test-assets" className="mt-0">
                 <CardHeader>
-                  <CardTitle>Ativos de Teste</CardTitle>
+                  <CardTitle>Ativos</CardTitle>
                   <CardDescription>
                     Crie e gerencie ativos fictícios para testes e simulações.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-medium">Ativos de Teste Disponíveis</h3>
+                    <h3 className="text-lg font-medium">Ativos Disponíveis</h3>
                     <Button 
                       onClick={() => setIsAssetCreationModalOpen(true)}
                       className="flex items-center gap-1.5"
                     >
                       <Plus className="h-4 w-4" />
-                      Novo Ativo de Teste
+                      Novo Ativo
                     </Button>
                   </div>
                   
@@ -644,7 +644,7 @@ export default function SettingsPage() {
                           >
                             <div>
                               <div className="flex items-center gap-2 mb-1">
-                                <FlaskConical className="h-4 w-4 text-amber-500" />
+                                <CircleDollarSign className="h-4 w-4 text-amber-500" />
                                 <p className="font-medium">{asset.symbol}</p>
                                 <Badge variant="outline" className="h-5 rounded-sm">
                                   {asset.type}
@@ -681,8 +681,8 @@ export default function SettingsPage() {
                       </div>
                     ) : (
                       <div className="flex flex-col items-center justify-center p-8 text-center border rounded-lg">
-                        <FlaskConical className="h-10 w-10 text-muted-foreground mb-2" />
-                        <h4 className="text-lg font-medium">Nenhum ativo de teste</h4>
+                        <CircleDollarSign className="h-10 w-10 text-muted-foreground mb-2" />
+                        <h4 className="text-lg font-medium">Nenhum ativo</h4>
                         <p className="text-sm text-muted-foreground mt-1 mb-4">
                           Crie ativos fictícios para testar suas estratégias sem risco.
                         </p>
@@ -701,7 +701,7 @@ export default function SettingsPage() {
                       Informação Importante
                     </h4>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Os ativos de teste são completamente fictícios e destinados apenas para simulações. 
+                      Os ativos são completamente fictícios e destinados apenas para simulações. 
                       Eles podem ser utilizados em estratégias para testar sua eficácia sem envolver 
                       qualquer risco real. Os dados desses ativos são aleatórios e não refletem 
                       o mercado real.
