@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/Layout/MainLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -8,9 +9,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { Settings, Sliders, Clock, BrainCircuit, Bell, Shield, User } from "lucide-react";
+import { 
+  Settings, Sliders, Clock, BrainCircuit, Bell, Shield, User, 
+  Key, FlaskConical, Bot, AlertTriangle 
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { IndicatorType } from "@/lib/types";
+import { IndicatorType, AssetType } from "@/lib/types";
+import { Slider } from "@/components/ui/slider";
+import { AssetCreationModal } from "@/components/Modals/AssetCreationModal";
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -40,8 +46,40 @@ export default function SettingsPage() {
     { id: "OBV", name: "OBV", description: "On-Balance Volume", enabled: false },
   ]);
   
+  // Test assets state
+  const [testAssets, setTestAssets] = useState([
+    { id: "TEST-BTC", symbol: "TEST-BTC", name: "Test Bitcoin", type: "crypto" as AssetType, price: 65000, change24h: 2.5, volume24h: 1200000 },
+    { id: "TEST-ETH", symbol: "TEST-ETH", name: "Test Ethereum", type: "crypto" as AssetType, price: 3500, change24h: -1.2, volume24h: 800000 }
+  ]);
+  
+  // AI Configuration state
+  const [aiApiKey, setAiApiKey] = useState("");
+  const [aiModel, setAiModel] = useState("gpt-3.5-turbo");
+  const [aiTemperature, setAiTemperature] = useState(0.5);
+  const [isApiKeyValid, setIsApiKeyValid] = useState(false);
+  const [isAiEnabled, setIsAiEnabled] = useState(false);
+  const [isShowingKey, setIsShowingKey] = useState(false);
+  const [isAssetCreationModalOpen, setIsAssetCreationModalOpen] = useState(false);
+  
   // New indicator form state
   const [newIndicator, setNewIndicator] = useState({ name: "", description: "" });
+  
+  // Validate API key when it changes
+  useEffect(() => {
+    // Simple validation - at least 20 chars for demo purposes
+    setIsApiKeyValid(aiApiKey.length >= 20);
+    
+    // If API key becomes invalid, disable AI
+    if (!isApiKeyValid && isAiEnabled) {
+      setIsAiEnabled(false);
+    }
+  }, [aiApiKey, isApiKeyValid, isAiEnabled]);
+  
+  const getTemperatureLabel = (value: number) => {
+    if (value <= 0.3) return "Conservador";
+    if (value <= 0.7) return "Balanceado";
+    return "Criativo";
+  };
   
   const toggleTimeframe = (id: string) => {
     setTimeframes(
@@ -88,6 +126,35 @@ export default function SettingsPage() {
     toast({
       title: "Indicador adicionado",
       description: `O indicador "${newIndicator.name}" foi adicionado com sucesso.`,
+    });
+  };
+
+  const handleSaveAiSettings = () => {
+    toast({
+      title: "Configurações de IA salvas",
+      description: `As configurações da IA foram atualizadas com sucesso.`,
+    });
+  };
+  
+  const handleAddTestAsset = (newAsset: any) => {
+    setTestAssets([...testAssets, { 
+      ...newAsset, 
+      id: `TEST-${newAsset.symbol}`,
+      symbol: `TEST-${newAsset.symbol}`
+    }]);
+    
+    toast({
+      title: "Ativo de teste adicionado",
+      description: `O ativo de teste "${newAsset.name}" foi adicionado com sucesso.`,
+    });
+  };
+  
+  const removeTestAsset = (id: string) => {
+    setTestAssets(testAssets.filter(asset => asset.id !== id));
+    
+    toast({
+      title: "Ativo de teste removido",
+      description: `O ativo de teste foi removido com sucesso.`,
     });
   };
   
@@ -141,6 +208,13 @@ export default function SettingsPage() {
                   >
                     <BrainCircuit className="h-4 w-4 mr-2" />
                     Inteligência Artificial
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="test-assets"
+                    className="justify-start text-left px-3 py-2 h-9"
+                  >
+                    <FlaskConical className="h-4 w-4 mr-2" />
+                    Ativos de Teste
                   </TabsTrigger>
                   <TabsTrigger
                     value="notifications"
@@ -373,22 +447,128 @@ export default function SettingsPage() {
                 <CardHeader>
                   <CardTitle>Configurações de IA</CardTitle>
                   <CardDescription>
-                    Configure os parâmetros da inteligência artificial.
+                    Configure os parâmetros da inteligência artificial para análises e recomendações.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="space-y-4">
-                    <h3 className="text-lg font-medium">Parâmetros da IA</h3>
+                    <h3 className="text-lg font-medium">Configuração da API</h3>
+                    
+                    <div className="grid gap-4">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <Label htmlFor="api-key" className="flex items-center gap-1.5">
+                            <Key className="h-4 w-4" />
+                            API Key
+                          </Label>
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => setIsShowingKey(!isShowingKey)}
+                            className="h-6 px-2 text-xs"
+                          >
+                            {isShowingKey ? "Esconder" : "Mostrar"}
+                          </Button>
+                        </div>
+                        <div className="relative">
+                          <Input
+                            id="api-key"
+                            type={isShowingKey ? "text" : "password"}
+                            value={aiApiKey}
+                            onChange={(e) => setAiApiKey(e.target.value)}
+                            placeholder="sk-..."
+                            className={!isApiKeyValid && aiApiKey ? "border-red-500" : ""}
+                          />
+                          {!isApiKeyValid && aiApiKey && (
+                            <div className="absolute right-2 top-1/2 transform -translate-y-1/2">
+                              <AlertTriangle className="h-4 w-4 text-red-500" />
+                            </div>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          Chave de API para acessar serviços de IA. 
+                          {!isApiKeyValid && aiApiKey && (
+                            <span className="text-red-500 ml-1">
+                              Chave inválida. Deve conter pelo menos 20 caracteres.
+                            </span>
+                          )}
+                        </p>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="ai-model">Modelo de IA</Label>
+                        <Select 
+                          value={aiModel} 
+                          onValueChange={setAiModel}
+                        >
+                          <SelectTrigger id="ai-model">
+                            <SelectValue placeholder="Selecione um modelo" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="gpt-3.5-turbo">OpenAI GPT-3.5 Turbo</SelectItem>
+                            <SelectItem value="gpt-4o">OpenAI GPT-4o</SelectItem>
+                            <SelectItem value="gpt-4o-mini">OpenAI GPT-4o Mini</SelectItem>
+                            <SelectItem value="gpt-4.5-preview">OpenAI GPT-4.5 Preview</SelectItem>
+                            <SelectItem value="claude-3-haiku">Anthropic Claude 3 Haiku</SelectItem>
+                            <SelectItem value="claude-3-sonnet">Anthropic Claude 3 Sonnet</SelectItem>
+                            <SelectItem value="claude-3-opus">Anthropic Claude 3 Opus</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <p className="text-sm text-muted-foreground">
+                          Selecione o modelo de IA que será utilizado para análises.
+                        </p>
+                      </div>
+                      
+                      <div className="space-y-4">
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <Label>Comportamento da IA ({getTemperatureLabel(aiTemperature)})</Label>
+                            <span className="text-sm text-muted-foreground">{aiTemperature.toFixed(1)}</span>
+                          </div>
+                          <Slider
+                            value={[aiTemperature]}
+                            min={0}
+                            max={1}
+                            step={0.1}
+                            onValueChange={(values) => setAiTemperature(values[0])}
+                            className="py-2"
+                          />
+                          <div className="flex justify-between text-xs text-muted-foreground">
+                            <span>Conservador</span>
+                            <span>Balanceado</span>
+                            <span>Criativo</span>
+                          </div>
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          Ajuste o comportamento da IA: valores mais baixos para respostas mais conservadoras e previsíveis, 
+                          valores mais altos para maior criatividade.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <Separator />
+                  
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium">Ativação</h3>
                     
                     <div className="grid gap-4">
                       <div className="flex items-center justify-between">
                         <div>
-                          <Label htmlFor="ai-enabled">IA Ativa</Label>
+                          <Label htmlFor="ai-enabled" className="flex items-center gap-1.5">
+                            <Bot className="h-4 w-4" />
+                            IA Ativa
+                          </Label>
                           <p className="text-sm text-muted-foreground">
                             Habilitar análises e sugestões de IA
                           </p>
                         </div>
-                        <Switch id="ai-enabled" defaultChecked />
+                        <Switch 
+                          id="ai-enabled" 
+                          checked={isAiEnabled}
+                          onCheckedChange={setIsAiEnabled}
+                          disabled={!isApiKeyValid}
+                        />
                       </div>
                       
                       <div className="flex items-center justify-between">
@@ -398,7 +578,11 @@ export default function SettingsPage() {
                             Receber alertas sobre análises da IA
                           </p>
                         </div>
-                        <Switch id="ai-notifications" defaultChecked />
+                        <Switch 
+                          id="ai-notifications" 
+                          defaultChecked 
+                          disabled={!isAiEnabled}
+                        />
                       </div>
                       
                       <div className="flex items-center justify-between">
@@ -408,45 +592,115 @@ export default function SettingsPage() {
                             Permitir que a IA execute operações automaticamente
                           </p>
                         </div>
-                        <Switch id="ai-autotrading" />
+                        <Switch 
+                          id="ai-autotrading" 
+                          disabled={!isAiEnabled}
+                        />
                       </div>
                     </div>
                   </div>
                   
-                  <Separator />
-                  
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-medium">Modelo de IA</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Selecione o modelo de inteligência artificial a ser utilizado.
-                    </p>
-                    
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {[
-                        { id: "standard", name: "Padrão", description: "Balanceado entre velocidade e precisão" },
-                        { id: "precision", name: "Precisão", description: "Maior precisão, processamento mais lento" },
-                        { id: "fast", name: "Rápido", description: "Respostas mais rápidas, menor precisão" },
-                        { id: "conservative", name: "Conservador", description: "Favorece segurança nas operações" },
-                      ].map((model) => (
-                        <div
-                          key={model.id}
-                          className="border rounded-lg p-3 cursor-pointer hover:bg-accent transition-colors"
-                        >
-                          <div className="flex items-center justify-between">
-                            <p className="font-medium">{model.name}</p>
-                            <Badge variant="outline" className="ml-2">
-                              {model.id === "standard" ? "Ativo" : ""}
-                            </Badge>
-                          </div>
-                          <p className="text-sm text-muted-foreground mt-1">
-                            {model.description}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
+                  <Button 
+                    onClick={handleSaveAiSettings}
+                    disabled={!isApiKeyValid && isAiEnabled}
+                  >
+                    Salvar Configurações de IA
+                  </Button>
+                </CardContent>
+              </TabsContent>
+              
+              <TabsContent value="test-assets" className="mt-0">
+                <CardHeader>
+                  <CardTitle>Ativos de Teste</CardTitle>
+                  <CardDescription>
+                    Crie e gerencie ativos fictícios para testes e simulações.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-medium">Ativos de Teste Disponíveis</h3>
+                    <Button 
+                      onClick={() => setIsAssetCreationModalOpen(true)}
+                      className="flex items-center gap-1.5"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Novo Ativo de Teste
+                    </Button>
                   </div>
                   
-                  <Button>Salvar Alterações</Button>
+                  <div className="space-y-4">
+                    {testAssets.length > 0 ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {testAssets.map((asset) => (
+                          <div
+                            key={asset.id}
+                            className="flex items-center justify-between p-4 border rounded-lg"
+                          >
+                            <div>
+                              <div className="flex items-center gap-2 mb-1">
+                                <FlaskConical className="h-4 w-4 text-amber-500" />
+                                <p className="font-medium">{asset.symbol}</p>
+                                <Badge variant="outline" className="h-5 rounded-sm">
+                                  {asset.type}
+                                </Badge>
+                              </div>
+                              <p className="text-sm text-muted-foreground">
+                                {asset.name}
+                              </p>
+                              <div className="flex items-center mt-1">
+                                <span className="text-sm font-medium">
+                                  {asset.price.toLocaleString('pt-BR', {
+                                    style: 'currency',
+                                    currency: 'USD'
+                                  })}
+                                </span>
+                                <Badge 
+                                  variant={asset.change24h >= 0 ? "default" : "destructive"}
+                                  className="ml-2 h-5"
+                                >
+                                  {asset.change24h >= 0 ? '+' : ''}{asset.change24h}%
+                                </Badge>
+                              </div>
+                            </div>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              className="h-8 hover:bg-red-50 hover:text-red-600 hover:border-red-600"
+                              onClick={() => removeTestAsset(asset.id)}
+                            >
+                              Remover
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center p-8 text-center border rounded-lg">
+                        <FlaskConical className="h-10 w-10 text-muted-foreground mb-2" />
+                        <h4 className="text-lg font-medium">Nenhum ativo de teste</h4>
+                        <p className="text-sm text-muted-foreground mt-1 mb-4">
+                          Crie ativos fictícios para testar suas estratégias sem risco.
+                        </p>
+                        <Button 
+                          onClick={() => setIsAssetCreationModalOpen(true)}
+                        >
+                          Criar Primeiro Ativo
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="rounded-lg border bg-card p-4">
+                    <h4 className="font-medium flex items-center gap-1.5">
+                      <AlertTriangle className="h-4 w-4 text-amber-500" />
+                      Informação Importante
+                    </h4>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Os ativos de teste são completamente fictícios e destinados apenas para simulações. 
+                      Eles podem ser utilizados em estratégias para testar sua eficácia sem envolver 
+                      qualquer risco real. Os dados desses ativos são aleatórios e não refletem 
+                      o mercado real.
+                    </p>
+                  </div>
                 </CardContent>
               </TabsContent>
               
@@ -512,6 +766,12 @@ export default function SettingsPage() {
           </Card>
         </div>
       </div>
+      
+      <AssetCreationModal 
+        isOpen={isAssetCreationModalOpen}
+        onClose={() => setIsAssetCreationModalOpen(false)}
+        onCreateAsset={handleAddTestAsset}
+      />
     </MainLayout>
   );
 }

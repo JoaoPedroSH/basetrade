@@ -9,7 +9,7 @@ import { CreateStrategyModal } from "@/components/Modals/CreateStrategyModal";
 import { Strategy, EconomicEvent } from "@/lib/types";
 import { StrategyCard } from "@/components/Strategies/StrategyCard";
 import { StrategyDetail } from "@/components/Strategies/StrategyDetail";
-import { Plus, BrainCircuit, Calendar, Brain, LineChart, BarChart, Trash, Edit } from "lucide-react";
+import { Plus, BrainCircuit, Calendar, Brain, LineChart, BarChart, Trash, Edit, Download } from "lucide-react";
 import { EconomicCalendar } from "@/components/Dashboard/EconomicCalendar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AnalysisAlert } from "@/components/Notifications/AnalysisAlert";
@@ -17,7 +17,6 @@ import { useAnalysisNotification } from "@/hooks/use-analysis-notification";
 import { EnhancedTradingChart } from "@/components/Trading/EnhancedTradingChart";
 import { mockBTCChartData } from "@/lib/mock-data";
 import { Badge } from "@/components/ui/badge";
-import { OperationsList } from "@/components/Operations/OperationsList";
 import { 
   AlertDialog,
   AlertDialogAction,
@@ -29,6 +28,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { CreateTradeModal } from "@/components/Modals/CreateTradeModal";
+import { exportToCSV } from "@/lib/exportUtils";
 
 const Index = () => {
   const [showCreateStrategyModal, setShowCreateStrategyModal] = useState(false);
@@ -87,6 +87,17 @@ const Index = () => {
       setSelectedStrategy(null);
       setIsDeleteDialogOpen(false);
     }
+  };
+
+  const handleExportTrades = () => {
+    const selectedStrategyTrades = selectedStrategy 
+      ? mockTrades.filter(trade => trade.strategyId === selectedStrategy.id)
+      : mockTrades;
+    
+    exportToCSV(
+      selectedStrategyTrades, 
+      selectedStrategy ? `trades_strategy_${selectedStrategy.id}` : 'all_trades'
+    );
   };
 
   const safeStrategies = Array.isArray(strategies) ? strategies : [];
@@ -302,15 +313,33 @@ const Index = () => {
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg">Operações Recentes</CardTitle>
-                  <Button variant="outline" size="sm" className="flex gap-2 items-center" onClick={() => setIsTradeModalOpen(true)}>
-                    <Plus className="h-4 w-4" />
-                    Nova Operação
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" className="flex gap-2 items-center" onClick={handleExportTrades}>
+                      <Download className="h-4 w-4" />
+                      Exportar
+                    </Button>
+                    <Button variant="default" size="sm" className="flex gap-2 items-center" onClick={() => setIsTradeModalOpen(true)}>
+                      <Plus className="h-4 w-4" />
+                      Nova Operação
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="p-2 sm:p-4 overflow-x-auto">
-                <OperationsList />
+                {/* Removed OperationsList component and kept only buttons */}
+                <div className="text-center py-10 text-muted-foreground">
+                  <p>Visualize todas as operações detalhadas na página de Operações</p>
+                </div>
               </CardContent>
+              <CardFooter className="pt-0 pb-3">
+                <Button 
+                  variant="ghost" 
+                  className="w-full text-center text-muted-foreground"
+                  onClick={() => window.location.href = '/operations'}
+                >
+                  Ver todas as operações
+                </Button>
+              </CardFooter>
             </Card>
           </div>
           
