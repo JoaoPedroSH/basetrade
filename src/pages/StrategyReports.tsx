@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { MainLayout } from '@/components/Layout/MainLayout';
 import { Button } from '@/components/ui/button';
@@ -29,21 +28,17 @@ const StrategyReports = () => {
   const [filteredTrades, setFilteredTrades] = useState(mockTrades);
   const [economicEvents, setEconomicEvents] = useState(mockEconomicEvents);
 
-  // Apply filters when they change
   useEffect(() => {
     let filtered = [...mockTrades];
     
-    // Filter by strategy
     if (strategy !== 'all') {
       filtered = filtered.filter(trade => trade.strategyId === strategy);
     }
     
-    // Filter by asset
     if (asset !== 'all') {
       filtered = filtered.filter(trade => trade.asset.symbol.includes(asset));
     }
     
-    // Filter by date range
     if (date?.from) {
       filtered = filtered.filter(trade => new Date(trade.entryDate) >= date.from!);
     }
@@ -51,7 +46,6 @@ const StrategyReports = () => {
       filtered = filtered.filter(trade => new Date(trade.entryDate) <= date.to!);
     }
     
-    // Filter by result type (profit/loss)
     if (resultType === 'profit') {
       filtered = filtered.filter(trade => trade.pnl > 0);
     } else if (resultType === 'loss') {

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -17,7 +16,7 @@ import { TradePosition } from "@/lib/types";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
 import { mockAssets, mockStrategies } from "@/lib/mock-data";
-import { ChevronsUpDown, ArrowUpCircle, ArrowDownCircle } from "lucide-react";
+import { ChevronsUpDown, ArrowUpCircle, ArrowDownCircle, X } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
@@ -47,7 +46,6 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
     strategyId: strategyId || '',
   });
   
-  // Se houver um strategyId, preenche automaticamente com o ativo da estratégia
   useEffect(() => {
     if (strategyId) {
       const strategy = mockStrategies?.find(s => s.id === strategyId);
@@ -167,7 +165,6 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
     onClose();
   };
   
-  // Ensure arrays are valid
   const safeAssets = Array.isArray(mockAssets) ? mockAssets : [];
   const safeStrategies = Array.isArray(mockStrategies) ? mockStrategies : [];
   
@@ -175,7 +172,6 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
     ? safeStrategies.find(s => s.id === formData.strategyId) 
     : null;
 
-  // If a strategy is selected, filter assets to only show the one from the strategy
   const availableAssets = selectedStrategy && selectedStrategy.assets.length > 0
     ? safeAssets.filter(asset => selectedStrategy.assets.includes(asset.id))
     : safeAssets;
@@ -389,7 +385,7 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
                   <SelectValue placeholder="Selecione uma estratégia" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Nenhuma</SelectItem>
+                  <SelectItem value="none">Nenhuma</SelectItem>
                   {safeStrategies.length > 0 && safeStrategies.map((strategy) => (
                     <SelectItem key={strategy.id} value={strategy.id}>
                       {strategy.name}
