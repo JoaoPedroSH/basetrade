@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -197,8 +196,10 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
     setStep(prev => prev - 1);
   };
   
+  const availableAssets = Array.isArray(mockAssets) ? mockAssets : [];
+  
   const selectedAsset = formData.assets.length > 0 
-    ? mockAssets?.find(a => a.id === formData.assets[0]) 
+    ? availableAssets.find(a => a.id === formData.assets[0]) 
     : null;
   
   const renderStepContent = () => {
@@ -256,11 +257,12 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
                         <CommandInput placeholder="Buscar ativo..." className="h-9" />
                         <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
                         <CommandGroup>
-                          {mockAssets && mockAssets.length > 0 ? mockAssets.map((asset) => (
+                          {availableAssets.map((asset) => (
                             <CommandItem
                               key={asset.id}
                               onSelect={() => handleSelectAsset(asset.id)}
                               className="flex items-center justify-between"
+                              value={asset.id}
                             >
                               <div>
                                 <span className="font-medium">{asset.symbol}</span>
@@ -268,9 +270,7 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
                               </div>
                               <Badge variant="outline">{asset.type}</Badge>
                             </CommandItem>
-                          )) : (
-                            <CommandItem disabled>Nenhum ativo disponível</CommandItem>
-                          )}
+                          ))}
                         </CommandGroup>
                       </Command>
                     </PopoverContent>
@@ -452,6 +452,9 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
             </div>
           </>
         );
+        
+      default:
+        return null;
     }
   };
   
