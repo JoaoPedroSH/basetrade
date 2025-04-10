@@ -11,12 +11,12 @@ const Command = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive>
 >(({ className, ...props }, ref) => {
-  // Ensure children is never undefined before it's passed to CommandPrimitive
+  // Create a copy of props to safely modify
   const safeProps = { ...props };
   
-  // If children exists in props and is undefined, provide an empty array
-  if ('children' in safeProps && safeProps.children === undefined) {
-    safeProps.children = [];
+  // Ensure children is never undefined or null
+  if ('children' in safeProps) {
+    safeProps.children = safeProps.children || [];
   }
 
   return (
@@ -71,20 +71,18 @@ CommandInput.displayName = CommandPrimitive.Input.displayName
 const CommandList = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.List>
->(({ className, ...props }, ref) => {
+>(({ className, children, ...props }, ref) => {
   // Ensure children is never undefined
-  const safeProps = { ...props };
-  
-  if ('children' in safeProps && safeProps.children === undefined) {
-    safeProps.children = [];
-  }
+  const safeChildren = children || [];
   
   return (
     <CommandPrimitive.List
       ref={ref}
       className={cn("max-h-[300px] overflow-y-auto overflow-x-hidden", className)}
-      {...safeProps}
-    />
+      {...props}
+    >
+      {safeChildren}
+    </CommandPrimitive.List>
   )
 })
 
@@ -106,14 +104,9 @@ CommandEmpty.displayName = CommandPrimitive.Empty.displayName
 const CommandGroup = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Group>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Group>
->(({ className, ...props }, ref) => {
-  // Ensure children is never undefined before it's passed to CommandPrimitive.Group
-  const safeProps = { ...props };
-  
-  // If children exists in props and is undefined, provide an empty array
-  if ('children' in safeProps && safeProps.children === undefined) {
-    safeProps.children = [];
-  }
+>(({ className, children, ...props }, ref) => {
+  // Ensure children is never undefined
+  const safeChildren = children || [];
   
   return (
     <CommandPrimitive.Group
@@ -122,8 +115,10 @@ const CommandGroup = React.forwardRef<
         "overflow-hidden p-1 text-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground",
         className
       )}
-      {...safeProps}
-    />
+      {...props}
+    >
+      {safeChildren}
+    </CommandPrimitive.Group>
   )
 })
 
@@ -144,17 +139,15 @@ CommandSeparator.displayName = CommandPrimitive.Separator.displayName
 const CommandItem = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Item>
->(({ className, ...props }, ref) => {
+>(({ className, children, ...props }, ref) => {
   // Ensure value is never undefined or empty string
   const safeProps = { ...props };
   if (!safeProps.value || typeof safeProps.value !== 'string' || safeProps.value.trim() === '') {
-    safeProps.value = `item-${Math.random().toString(36).substr(2, 9)}`;
+    safeProps.value = `item-${Math.random().toString(36).substring(2, 9)}`;
   }
   
   // Make sure children is never undefined
-  if ('children' in safeProps && safeProps.children === undefined) {
-    safeProps.children = [];
-  }
+  const safeChildren = children || [];
   
   return (
     <CommandPrimitive.Item
@@ -164,7 +157,9 @@ const CommandItem = React.forwardRef<
         className
       )}
       {...safeProps}
-    />
+    >
+      {safeChildren}
+    </CommandPrimitive.Item>
   )
 })
 
