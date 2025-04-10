@@ -11,12 +11,12 @@ const Command = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive>
 >(({ className, ...props }, ref) => {
-  // Create a copy of props to safely modify
+  // Ensure all props are safely passed, especially children
   const safeProps = { ...props };
   
   // Ensure children is never undefined or null
-  if ('children' in safeProps) {
-    safeProps.children = safeProps.children || [];
+  if ('children' in safeProps && (safeProps.children === undefined || safeProps.children === null)) {
+    safeProps.children = [];
   }
 
   return (
@@ -73,7 +73,7 @@ const CommandList = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.List>
 >(({ className, children, ...props }, ref) => {
   // Ensure children is never undefined
-  const safeChildren = children || [];
+  const safeChildren = children ?? [];
   
   return (
     <CommandPrimitive.List
@@ -105,8 +105,8 @@ const CommandGroup = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Group>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Group>
 >(({ className, children, ...props }, ref) => {
-  // Ensure children is never undefined
-  const safeChildren = children || [];
+  // Ensure children is never undefined and is ALWAYS an array
+  const safeChildren = Array.isArray(children) ? children : (children ? [children] : []);
   
   return (
     <CommandPrimitive.Group
@@ -147,7 +147,7 @@ const CommandItem = React.forwardRef<
   }
   
   // Make sure children is never undefined
-  const safeChildren = children || [];
+  const safeChildren = children ?? [];
   
   return (
     <CommandPrimitive.Item

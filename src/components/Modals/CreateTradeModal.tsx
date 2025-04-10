@@ -13,13 +13,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TradePosition } from "@/lib/types";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
 import { mockAssets, mockStrategies } from "@/lib/mock-data";
-import { ChevronsUpDown, ArrowUpCircle, ArrowDownCircle, X } from "lucide-react";
+import { ArrowUpCircle, ArrowDownCircle } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
+import { ChevronsUpDown, X } from "lucide-react";
 
 interface CreateTradeModalProps {
   isOpen: boolean;
@@ -189,53 +190,39 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
             <Label>Selecione o Ativo</Label>
-            {formData.assetId ? (
-              <div className="flex items-center gap-2 p-2 border rounded-md">
-                <Badge variant="secondary">{formData.assetSymbol}</Badge>
-                <span className="text-sm text-muted-foreground">
-                  {safeAssets.find(a => a.id === formData.assetId)?.name || ''}
-                </span>
-                {!selectedStrategy && (
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="ml-auto" 
-                    onClick={() => handleInputChange('assetId', '')}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
+            {/* Substituindo o popover pelo Select padrão para ficar igual ao select de timeframes */}
+            <Select 
+              value={formData.assetId} 
+              onValueChange={handleSelectAsset}
+              disabled={selectedStrategy && selectedStrategy.assets.length > 0}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Selecionar ativo">
+                  {formData.assetId ? (
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary">{formData.assetSymbol}</Badge>
+                      <span className="text-sm">
+                        {safeAssets.find(a => a.id === formData.assetId)?.name || ''}
+                      </span>
+                    </div>
+                  ) : "Selecionar ativo"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {availableAssets.length > 0 ? (
+                  availableAssets.map((asset) => (
+                    <SelectItem key={asset.id} value={asset.id}>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="secondary">{asset.symbol}</Badge>
+                        <span>{asset.name}</span>
+                      </div>
+                    </SelectItem>
+                  ))
+                ) : (
+                  <SelectItem value="none" disabled>Nenhum ativo disponível</SelectItem>
                 )}
-              </div>
-            ) : (
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="justify-between">
-                    Selecionar Ativo
-                    <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="p-0 w-[300px]" align="start">
-                  <Command>
-                    <CommandInput placeholder="Buscar ativo..." className="h-9" />
-                    <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
-                    <CommandGroup>
-                      {availableAssets.length > 0 ? availableAssets.map((asset) => (
-                        <CommandItem
-                          key={asset.id}
-                          onSelect={() => handleSelectAsset(asset.id)}
-                          value={asset.id}
-                        >
-                          <span className="font-medium">{asset.symbol}</span>
-                          <span className="ml-2 text-muted-foreground text-sm">{asset.name}</span>
-                        </CommandItem>
-                      )) : (
-                        <CommandItem disabled value="none">Nenhum ativo disponível</CommandItem>
-                      )}
-                    </CommandGroup>
-                  </Command>
-                </PopoverContent>
-              </Popover>
-            )}
+              </SelectContent>
+            </Select>
           </div>
           
           <div className="grid gap-2">
