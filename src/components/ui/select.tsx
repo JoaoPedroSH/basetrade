@@ -114,8 +114,9 @@ const SelectItem = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
 >(({ className, children, ...props }, ref) => {
-  // Ensure value is never an empty string
-  const value = props.value || "undefined";
+  // Ensure value is never undefined or empty string
+  const value = props.value && props.value.toString().trim() ? props.value : "placeholder-value";
+  
   return (
     <SelectPrimitive.Item
       ref={ref}
