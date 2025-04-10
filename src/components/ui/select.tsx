@@ -70,8 +70,8 @@ const SelectContent = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
 >(({ className, children, position = "popper", ...props }, ref) => {
-  // Ensure children is never undefined
-  const safeChildren = children || [];
+  // Converter children para array para garantir que seja iterável
+  const safeChildren = React.Children.toArray(children);
   
   return (
     <SelectPrimitive.Portal>
@@ -119,10 +119,14 @@ const SelectItem = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
 >(({ className, children, ...props }, ref) => {
-  // Make sure value is always a valid string
-  const value = props.value && typeof props.value === 'string' && props.value.trim() 
-    ? props.value 
+  // Garantir que o valor é sempre uma string válida
+  const safeProps = { ...props };
+  const value = safeProps.value && typeof safeProps.value === 'string' && safeProps.value.trim() 
+    ? safeProps.value 
     : `item-${Math.random().toString(36).substring(2, 9)}`;
+  
+  // Garantir que children nunca é undefined
+  const safeChildren = children || "";
   
   return (
     <SelectPrimitive.Item
@@ -131,7 +135,7 @@ const SelectItem = React.forwardRef<
         "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className
       )}
-      {...props}
+      {...safeProps}
       value={value}
     >
       <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
@@ -140,7 +144,7 @@ const SelectItem = React.forwardRef<
         </SelectPrimitive.ItemIndicator>
       </span>
 
-      <SelectPrimitive.ItemText>{children || ""}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemText>{safeChildren}</SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
   )
 })

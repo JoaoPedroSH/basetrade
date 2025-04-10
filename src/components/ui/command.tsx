@@ -36,7 +36,7 @@ interface CommandDialogProps extends DialogProps {}
 
 const CommandDialog = ({ children, ...props }: CommandDialogProps) => {
   // Ensure children is valid
-  const safeChildren = children || [];
+  const safeChildren = children ?? [];
   
   return (
     <Dialog {...props}>
@@ -105,8 +105,8 @@ const CommandGroup = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Group>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Group>
 >(({ className, children, ...props }, ref) => {
-  // Ensure children is never undefined and is ALWAYS an array
-  const safeChildren = Array.isArray(children) ? children : (children ? [children] : []);
+  // Converter children para array para garantir que seja iterável
+  const safeChildren = React.Children.toArray(children);
   
   return (
     <CommandPrimitive.Group

@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -18,9 +19,6 @@ import { ArrowUpCircle, ArrowDownCircle } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
-import { ChevronsUpDown, X } from "lucide-react";
 
 interface CreateTradeModalProps {
   isOpen: boolean;
@@ -190,7 +188,6 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
             <Label>Selecione o Ativo</Label>
-            {/* Substituindo o popover pelo Select padrão para ficar igual ao select de timeframes */}
             <Select 
               value={formData.assetId} 
               onValueChange={handleSelectAsset}
