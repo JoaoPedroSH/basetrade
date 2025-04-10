@@ -13,9 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { IndicatorType, TimeFrame, AssetType, Strategy } from "@/lib/types";
-import { Check, ChevronsUpDown, X, Plus } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
+import { Check, X, Plus } from "lucide-react";
 import { mockAssets } from "@/lib/mock-data";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
@@ -89,7 +87,6 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
   };
   
   const handleSelectAsset = (assetId: string) => {
-    // Only allow one asset
     setFormData(prev => ({
       ...prev,
       assets: [assetId]
@@ -245,36 +242,21 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
                     <span className="text-sm text-muted-foreground">{selectedAsset.name}</span>
                   </div>
                 ) : (
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button variant="outline" className="justify-between">
-                        Selecionar Ativo
-                        <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="p-0 w-full" align="start">
-                      <Command>
-                        <CommandInput placeholder="Buscar ativo..." className="h-9" />
-                        <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
-                        <CommandGroup>
-                          {availableAssets.map((asset) => (
-                            <CommandItem
-                              key={asset.id}
-                              onSelect={() => handleSelectAsset(asset.id)}
-                              className="flex items-center justify-between"
-                              value={asset.id}
-                            >
-                              <div>
-                                <span className="font-medium">{asset.symbol}</span>
-                                <span className="ml-2 text-muted-foreground text-sm">{asset.name}</span>
-                              </div>
-                              <Badge variant="outline">{asset.type}</Badge>
-                            </CommandItem>
-                          ))}
-                        </CommandGroup>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
+                  <Select onValueChange={handleSelectAsset}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecionar Ativo" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableAssets.map((asset) => (
+                        <SelectItem key={asset.id} value={asset.id}>
+                          <div className="flex items-center justify-between w-full">
+                            <span>{asset.symbol}</span>
+                            <span className="text-muted-foreground text-xs ml-2">{asset.name}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 )}
               </div>
               
