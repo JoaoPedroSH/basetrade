@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/Layout/MainLayout";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +8,7 @@ import { CreateStrategyModal } from "@/components/Modals/CreateStrategyModal";
 import { Strategy, EconomicEvent } from "@/lib/types";
 import { StrategyCard } from "@/components/Strategies/StrategyCard";
 import { StrategyDetail } from "@/components/Strategies/StrategyDetail";
-import { Plus, BrainCircuit, Calendar, Brain, LineChart, BarChart, Trash, Edit, Download } from "lucide-react";
+import { Plus, BrainCircuit, Calendar, Brain, LineChart, BarChart, Trash, Edit, Download, Sparkles, LightbulbIcon } from "lucide-react";
 import { EconomicCalendar } from "@/components/Dashboard/EconomicCalendar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AnalysisAlert } from "@/components/Notifications/AnalysisAlert";
@@ -101,6 +100,30 @@ const Index = () => {
   };
 
   const safeStrategies = Array.isArray(strategies) ? strategies : [];
+
+  const recentAnalyses = [
+    {
+      id: '1',
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2), // 2 hours ago
+      strategyName: 'BTC Momentum Strategy',
+      insight: 'Possível reversão de tendência detectada nos gráficos de 4 horas.',
+      recommendation: 'buy'
+    },
+    {
+      id: '2',
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 8), // 8 hours ago
+      strategyName: 'ETH Breakout Strategy',
+      insight: 'Formação de bandeira confirmada, volume suportando movimento de alta.',
+      recommendation: 'buy'
+    },
+    {
+      id: '3',
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 16), // 16 hours ago
+      strategyName: 'BTC Momentum Strategy',
+      insight: 'Indicadores sugerem sobrecompra no timeframe de 1 hora.',
+      recommendation: 'sell'
+    }
+  ];
 
   return (
     <MainLayout>
@@ -326,7 +349,6 @@ const Index = () => {
                 </div>
               </CardHeader>
               <CardContent className="p-2 sm:p-4 overflow-x-auto">
-                {/* Removed OperationsList component and kept only buttons */}
                 <div className="text-center py-10 text-muted-foreground">
                   <p>Visualize todas as operações detalhadas na página de Operações</p>
                 </div>
@@ -347,6 +369,60 @@ const Index = () => {
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <Sparkles className="h-5 w-5 text-primary" />
+                    Análises Recentes da IA
+                  </CardTitle>
+                  <Button variant="outline" size="sm" className="flex gap-2 items-center">
+                    <BrainCircuit className="h-4 w-4" />
+                    Todas as Análises
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="p-2 sm:p-4">
+                <ScrollArea className="h-[240px]">
+                  <div className="space-y-3">
+                    {recentAnalyses.map((analysis) => (
+                      <div key={analysis.id} className="p-3 border rounded-lg">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="font-medium">{analysis.strategyName}</div>
+                          <Badge variant={analysis.recommendation === 'buy' ? 'default' : 'destructive'}>
+                            {analysis.recommendation === 'buy' ? 'COMPRA' : 'VENDA'}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground mb-2">{analysis.insight}</p>
+                        <div className="flex justify-between items-center text-xs text-muted-foreground">
+                          <span>{analysis.timestamp.toLocaleString('pt-BR', { 
+                            day: '2-digit', 
+                            month: '2-digit', 
+                            hour: '2-digit', 
+                            minute: '2-digit' 
+                          })}</span>
+                          <Button variant="ghost" size="sm" className="h-7 px-2">
+                            Ver detalhes
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </CardContent>
+              <CardFooter className="pt-0 pb-3">
+                <Button 
+                  variant="ghost" 
+                  className="w-full text-center text-muted-foreground"
+                  onClick={() => window.location.href = '/reports'}
+                >
+                  Ver todas as análises
+                </Button>
+              </CardFooter>
+            </Card>
+          </div>
+          
+          <div className="col-span-1 xl:col-span-2">
+            <Card>
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
                   <CardTitle className="text-lg">Calendário Econômico</CardTitle>
                   <Button variant="outline" size="sm" className="flex gap-2 items-center">
                     <Calendar className="h-4 w-4" />
@@ -361,7 +437,6 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Modals */}
         <CreateStrategyModal 
           isOpen={showCreateStrategyModal} 
           onClose={() => setShowCreateStrategyModal(false)}

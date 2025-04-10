@@ -722,22 +722,15 @@ export default function SettingsPage() {
                     <h3 className="text-lg font-medium">Tipos de Notificações</h3>
                     
                     <div className="grid gap-4">
-                      {[
-                        { id: "price", name: "Alertas de Preço", description: "Notificações quando o preço atingir níveis definidos" },
-                        { id: "pattern", name: "Padrões de Gráfico", description: "Alertas sobre formações de padrões técnicos" },
-                        { id: "news", name: "Notícias", description: "Informações sobre notícias relevantes do mercado" },
-                        { id: "strategy", name: "Estratégias", description: "Alertas relacionados às suas estratégias" },
-                      ].map((notification) => (
-                        <div key={notification.id} className="flex items-center justify-between">
-                          <div>
-                            <p className="font-medium">{notification.name}</p>
-                            <p className="text-sm text-muted-foreground">
-                              {notification.description}
-                            </p>
-                          </div>
-                          <Switch defaultChecked />
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium">Estratégias</p>
+                          <p className="text-sm text-muted-foreground">
+                            Alertas relacionados às suas estratégias
+                          </p>
                         </div>
-                      ))}
+                        <Switch defaultChecked />
+                      </div>
                     </div>
                   </div>
                   
