@@ -10,26 +10,39 @@ import { Dialog, DialogContent } from "@/components/ui/dialog"
 const Command = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive>
->(({ className, ...props }, ref) => (
-  <CommandPrimitive
-    ref={ref}
-    className={cn(
-      "flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground",
-      className
-    )}
-    {...props}
-  />
-))
+>(({ className, ...props }, ref) => {
+  // Ensure children is never undefined before it's passed to CommandPrimitive
+  const safeProps = { ...props };
+  
+  // If children exists in props and is undefined, provide an empty array
+  if ('children' in safeProps && safeProps.children === undefined) {
+    safeProps.children = [];
+  }
+
+  return (
+    <CommandPrimitive
+      ref={ref}
+      className={cn(
+        "flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground",
+        className
+      )}
+      {...safeProps}
+    />
+  )
+})
 Command.displayName = CommandPrimitive.displayName
 
 interface CommandDialogProps extends DialogProps {}
 
 const CommandDialog = ({ children, ...props }: CommandDialogProps) => {
+  // Ensure children is valid
+  const safeChildren = children || [];
+  
   return (
     <Dialog {...props}>
       <DialogContent className="overflow-hidden p-0 shadow-lg">
         <Command className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-group]]:px-2 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5">
-          {children}
+          {safeChildren}
         </Command>
       </DialogContent>
     </Dialog>
@@ -58,13 +71,22 @@ CommandInput.displayName = CommandPrimitive.Input.displayName
 const CommandList = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.List>
->(({ className, ...props }, ref) => (
-  <CommandPrimitive.List
-    ref={ref}
-    className={cn("max-h-[300px] overflow-y-auto overflow-x-hidden", className)}
-    {...props}
-  />
-))
+>(({ className, ...props }, ref) => {
+  // Ensure children is never undefined
+  const safeProps = { ...props };
+  
+  if ('children' in safeProps && safeProps.children === undefined) {
+    safeProps.children = [];
+  }
+  
+  return (
+    <CommandPrimitive.List
+      ref={ref}
+      className={cn("max-h-[300px] overflow-y-auto overflow-x-hidden", className)}
+      {...safeProps}
+    />
+  )
+})
 
 CommandList.displayName = CommandPrimitive.List.displayName
 
@@ -125,8 +147,13 @@ const CommandItem = React.forwardRef<
 >(({ className, ...props }, ref) => {
   // Ensure value is never undefined or empty string
   const safeProps = { ...props };
-  if (!safeProps.value) {
+  if (!safeProps.value || typeof safeProps.value !== 'string' || safeProps.value.trim() === '') {
     safeProps.value = `item-${Math.random().toString(36).substr(2, 9)}`;
+  }
+  
+  // Make sure children is never undefined
+  if ('children' in safeProps && safeProps.children === undefined) {
+    safeProps.children = [];
   }
   
   return (
