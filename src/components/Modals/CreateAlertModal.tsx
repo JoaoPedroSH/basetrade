@@ -156,19 +156,22 @@ export function CreateAlertModal({ isOpen, onClose, onCreateAlert }: CreateAlert
                 <Command>
                   <CommandInput placeholder="Buscar ativo..." className="h-9" />
                   <CommandEmpty>Nenhum ativo encontrado.</CommandEmpty>
-                  {safeAssets.length > 0 && (
-                    <CommandGroup>
-                      {safeAssets.map((asset) => (
+                  <CommandGroup>
+                    {safeAssets.length > 0 ? (
+                      safeAssets.map((asset) => (
                         <CommandItem
                           key={asset.id}
                           onSelect={() => handleSelectAsset(asset.id)}
+                          value={asset.id}
                         >
                           <span className="font-medium">{asset.symbol}</span>
                           <span className="ml-2 text-muted-foreground text-sm">{asset.name}</span>
                         </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  )}
+                      ))
+                    ) : (
+                      <CommandItem disabled value="no-assets">Nenhum ativo disponível</CommandItem>
+                    )}
+                  </CommandGroup>
                 </Command>
               </PopoverContent>
             </Popover>

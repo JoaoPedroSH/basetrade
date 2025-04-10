@@ -223,12 +223,13 @@ export function CreateTradeModal({ isOpen, onClose, onCreateTrade, strategyId }:
                         <CommandItem
                           key={asset.id}
                           onSelect={() => handleSelectAsset(asset.id)}
+                          value={asset.id}
                         >
                           <span className="font-medium">{asset.symbol}</span>
                           <span className="ml-2 text-muted-foreground text-sm">{asset.name}</span>
                         </CommandItem>
                       )) : (
-                        <CommandItem disabled>Nenhum ativo disponível</CommandItem>
+                        <CommandItem disabled value="none">Nenhum ativo disponível</CommandItem>
                       )}
                     </CommandGroup>
                   </Command>
