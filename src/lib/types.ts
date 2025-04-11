@@ -24,9 +24,25 @@ export type IndicatorType =
   | 'ATR'
   | 'OBV';
 
+export type PriceActionType =
+  | 'Support/Resistance'
+  | 'Trend Lines'
+  | 'Chart Patterns'
+  | 'Candlestick Patterns'
+  | 'Price Channels'
+  | 'Fibonacci Levels'
+  | 'Market Structure'
+  | 'Supply/Demand Zones';
+
 export type Indicator = {
   id: string;
   type: IndicatorType;
+  parameters: Record<string, any>;
+};
+
+export type PriceAction = {
+  id: string;
+  type: PriceActionType;
   parameters: Record<string, any>;
 };
 
@@ -73,6 +89,7 @@ export type Strategy = {
   assets: string[];
   timeframe: TimeFrame;
   indicators: Indicator[];
+  priceActions?: PriceAction[];
   riskPercentage: number;
   stopLossPercentage: number;
   takeProfitPercentage: number;

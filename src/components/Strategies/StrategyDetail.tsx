@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Brain, Code, BrainCircuit, AlertCircle, TrendingUp } from 'lucide-react';
+import { Brain, Code, BrainCircuit, AlertCircle, TrendingUp, LineChart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { CreateTradeModal } from '@/components/Modals/CreateTradeModal';
@@ -49,11 +49,16 @@ export function StrategyDetail({ strategy, onSimulateAnalysis }: StrategyDetailP
   
   const primaryAsset = strategy.assets[0] || '';
   
+  // Combine indicators and price actions for the AI prompt
+  const indicatorsText = strategy.indicators.map(ind => ind.type).join(', ');
+  const priceActionsText = strategy.priceActions && strategy.priceActions.length > 0 
+    ? strategy.priceActions.map(pa => pa.type).join(', ') 
+    : "suporte/resistência";
+  
   const aiPrompt = `analisar ${strategy.assets.join('/')} no timeframe de 
-${strategy.timeframe} utilizando indicadores RSI, 
-MACD e Volume. Identificar padrões de candle 
-e pontos de suporte/resistência. Alertar 
-sobre possíveis divergências.`;
+${strategy.timeframe} utilizando indicadores ${indicatorsText}. 
+Identificar padrões de price action como ${priceActionsText}. 
+Alertar sobre possíveis divergências e pontos de entrada/saída.`;
 
   const getInsightIcon = (priority: string) => {
     switch(priority) {
@@ -87,7 +92,7 @@ sobre possíveis divergências.`;
         <CardHeader className="pb-2">
           <CardTitle className="text-base flex items-center gap-2">
             <Brain className="h-5 w-5" />
-            AI Trade Assistant
+            TradeAnalysisAI
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">

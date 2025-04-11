@@ -2,7 +2,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Strategy } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { ArrowUpRight, BarChart3, BrainCircuit, ArrowDownRight } from "lucide-react";
+import { ArrowUpRight, BarChart3, BrainCircuit, ArrowDownRight, LineChart } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface StrategyListProps {
@@ -28,7 +28,11 @@ export function StrategyList({ strategies, onNewStrategy }: StrategyListProps) {
             >
               <div className="flex items-start space-x-3">
                 <div className="bg-primary/10 p-2 rounded-md mt-0.5">
-                  <BrainCircuit className="h-5 w-5 text-primary" />
+                  {strategy.priceActions && strategy.priceActions.length > 0 ? (
+                    <LineChart className="h-5 w-5 text-primary" />
+                  ) : (
+                    <BrainCircuit className="h-5 w-5 text-primary" />
+                  )}
                 </div>
                 <div className="flex flex-col">
                   <span className="font-medium">{strategy.assets[0] || ""}</span>

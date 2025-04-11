@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -12,8 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { IndicatorType, TimeFrame, AssetType, Strategy } from "@/lib/types";
-import { Check, X, Plus } from "lucide-react";
+import { IndicatorType, TimeFrame, AssetType, Strategy, PriceActionType } from "@/lib/types";
+import { Check, X, Plus, LineChart } from "lucide-react";
 import { mockAssets } from "@/lib/mock-data";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
@@ -29,6 +30,17 @@ const indicatorOptions: IndicatorType[] = [
   'Volume',
   'ATR',
   'OBV'
+];
+
+const priceActionOptions: PriceActionType[] = [
+  'Support/Resistance',
+  'Trend Lines',
+  'Chart Patterns',
+  'Candlestick Patterns',
+  'Price Channels',
+  'Fibonacci Levels',
+  'Market Structure',
+  'Supply/Demand Zones'
 ];
 
 const timeframeOptions: TimeFrame[] = ['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w'];
@@ -50,6 +62,7 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
     assets: [] as string[],
     timeframe: '1h' as TimeFrame,
     indicators: [] as IndicatorType[],
+    priceActions: [] as PriceActionType[],
     riskPercentage: 1,
     stopLossPercentage: 2,
     takeProfitPercentage: 3,
@@ -68,6 +81,7 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
         assets: initialStrategy.assets || [],
         timeframe: initialStrategy.timeframe || '1h',
         indicators: initialStrategy.indicators?.map(ind => ind.type) || [],
+        priceActions: initialStrategy.priceActions?.map(pa => pa.type) || [],
         riskPercentage: initialStrategy.riskPercentage || 1,
         stopLossPercentage: initialStrategy.stopLossPercentage || 2,
         takeProfitPercentage: initialStrategy.takeProfitPercentage || 3,
@@ -115,6 +129,22 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
       indicators: prev.indicators.filter(ind => ind !== indicator)
     }));
   };
+
+  const handleAddPriceAction = (priceAction: PriceActionType) => {
+    if (!formData.priceActions.includes(priceAction)) {
+      setFormData(prev => ({
+        ...prev,
+        priceActions: [...prev.priceActions, priceAction]
+      }));
+    }
+  };
+  
+  const handleRemovePriceAction = (priceAction: PriceActionType) => {
+    setFormData(prev => ({
+      ...prev,
+      priceActions: prev.priceActions.filter(pa => pa !== priceAction)
+    }));
+  };
   
   const handleSubmit = () => {
     if (!formData.name || formData.assets.length === 0 || formData.indicators.length === 0) {
@@ -132,6 +162,11 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
       indicators: formData.indicators.map(indicator => ({
         id: Math.random().toString(36).substring(2, 9),
         type: indicator,
+        parameters: {}
+      })),
+      priceActions: formData.priceActions.map(priceAction => ({
+        id: Math.random().toString(36).substring(2, 9),
+        type: priceAction,
         parameters: {}
       })),
       createdAt: formData.createdAt || new Date(),
@@ -153,6 +188,7 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
         assets: [],
         timeframe: '1h',
         indicators: [],
+        priceActions: [],
         riskPercentage: 1,
         stopLossPercentage: 2,
         takeProfitPercentage: 3,
@@ -332,6 +368,51 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
               </div>
               
               <div className="grid gap-2">
+                <Label>Price Actions</Label>
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {formData.priceActions.map(priceAction => (
+                    <Badge key={priceAction} variant="secondary" className="gap-1">
+                      {priceAction}
+                      <button 
+                        onClick={() => handleRemovePriceAction(priceAction)}
+                        className="ml-1 rounded-full h-4 w-4 inline-flex items-center justify-center hover:bg-muted"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+                
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {priceActionOptions.map((priceAction) => (
+                    <Button
+                      key={priceAction}
+                      variant="outline"
+                      size="sm"
+                      className={cn(
+                        "h-auto py-1.5 px-2 justify-start gap-2",
+                        formData.priceActions.includes(priceAction) && "border-primary"
+                      )}
+                      onClick={() => {
+                        if (formData.priceActions.includes(priceAction)) {
+                          handleRemovePriceAction(priceAction);
+                        } else {
+                          handleAddPriceAction(priceAction);
+                        }
+                      }}
+                    >
+                      {formData.priceActions.includes(priceAction) && (
+                        <Check className="h-3.5 w-3.5 text-primary" />
+                      )}
+                      <span className={formData.priceActions.includes(priceAction) ? "text-primary" : ""}>
+                        {priceAction}
+                      </span>
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              
+              <div className="grid gap-2">
                 <Label htmlFor="entry-conditions">Condições de Entrada</Label>
                 <Textarea
                   id="entry-conditions"
@@ -422,6 +503,10 @@ export function CreateStrategyModal({ isOpen, onClose, onCreateStrategy, initial
                   <div>
                     <dt className="text-muted-foreground">Indicadores:</dt>
                     <dd>{formData.indicators.join(', ')}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Price Actions:</dt>
+                    <dd>{formData.priceActions.length > 0 ? formData.priceActions.join(', ') : "Nenhum selecionado"}</dd>
                   </div>
                   <div className="sm:col-span-2">
                     <dt className="text-muted-foreground">Gestão de Risco:</dt>

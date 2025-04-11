@@ -41,6 +41,7 @@ export function Header() {
           <Button variant="ghost" size="icon" className="md:hidden">
             <Menu className="h-5 w-5" />
           </Button>
+          <span className="font-semibold hidden md:inline-block">TradeAnalysisAI</span>
         </div>
         <div className="flex-1" />
         <div className="flex items-center space-x-4">

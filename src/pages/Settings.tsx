@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/Layout/MainLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,10 +11,10 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { 
   Settings, Sliders, Clock, BrainCircuit, Bell, Shield, User, 
-  Key, CircleDollarSign, Bot, AlertTriangle, Plus 
+  Key, CircleDollarSign, Bot, AlertTriangle, Plus, LineChart 
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { IndicatorType, AssetType } from "@/lib/types";
+import { IndicatorType, AssetType, PriceActionType } from "@/lib/types";
 import { Slider } from "@/components/ui/slider";
 import { AssetCreationModal } from "@/components/Modals/AssetCreationModal";
 import { 
@@ -52,6 +53,18 @@ export default function SettingsPage() {
     { id: "OBV", name: "OBV", description: "On-Balance Volume", enabled: false },
   ]);
   
+  // Price actions state
+  const [priceActions, setPriceActions] = useState([
+    { id: "Support/Resistance", name: "Suporte/Resistência", description: "Níveis de suporte e resistência", enabled: true },
+    { id: "Trend Lines", name: "Linhas de Tendência", description: "Identificação de tendências", enabled: true },
+    { id: "Chart Patterns", name: "Padrões Gráficos", description: "Head and Shoulders, Double Top/Bottom, etc", enabled: true },
+    { id: "Candlestick Patterns", name: "Padrões de Candles", description: "Doji, Hammer, Engulfing, etc", enabled: true },
+    { id: "Price Channels", name: "Canais de Preço", description: "Canais de alta, baixa e laterais", enabled: false },
+    { id: "Fibonacci Levels", name: "Níveis de Fibonacci", description: "Retracement, Extension, Fan", enabled: false },
+    { id: "Market Structure", name: "Estrutura de Mercado", description: "Higher Highs/Lows, Lower Highs/Lows", enabled: true },
+    { id: "Supply/Demand Zones", name: "Zonas de Oferta/Demanda", description: "Áreas com forte pressão de compra/venda", enabled: false },
+  ]);
+  
   // Test assets state
   const [testAssets, setTestAssets] = useState([
     { id: "TEST-BTC", symbol: "TEST-BTC", name: "Test Bitcoin", type: "crypto" as AssetType, price: 65000, change24h: 2.5, volume24h: 1200000 },
@@ -69,6 +82,9 @@ export default function SettingsPage() {
   
   // New indicator form state
   const [newIndicator, setNewIndicator] = useState({ name: "", description: "" });
+  
+  // New price action form state
+  const [newPriceAction, setNewPriceAction] = useState({ name: "", description: "" });
   
   // Validate API key when it changes
   useEffect(() => {
@@ -113,6 +129,19 @@ export default function SettingsPage() {
     });
   };
   
+  const togglePriceAction = (id: string) => {
+    setPriceActions(
+      priceActions.map((pa) =>
+        pa.id === id ? { ...pa, enabled: !pa.enabled } : pa
+      )
+    );
+    
+    toast({
+      title: "Price Action atualizado",
+      description: `Alterações salvas com sucesso.`,
+    });
+  };
+  
   const addIndicator = () => {
     if (!newIndicator.name) return;
     
@@ -132,6 +161,28 @@ export default function SettingsPage() {
     toast({
       title: "Indicador adicionado",
       description: `O indicador "${newIndicator.name}" foi adicionado com sucesso.`,
+    });
+  };
+  
+  const addPriceAction = () => {
+    if (!newPriceAction.name) return;
+    
+    const id = newPriceAction.name.replace(/\s+/g, "_") as PriceActionType;
+    setPriceActions([
+      ...priceActions,
+      { 
+        id, 
+        name: newPriceAction.name, 
+        description: newPriceAction.description || newPriceAction.name, 
+        enabled: true 
+      },
+    ]);
+    
+    setNewPriceAction({ name: "", description: "" });
+    
+    toast({
+      title: "Price Action adicionado",
+      description: `O Price Action "${newPriceAction.name}" foi adicionado com sucesso.`,
     });
   };
 
@@ -209,6 +260,13 @@ export default function SettingsPage() {
                     Indicadores
                   </TabsTrigger>
                   <TabsTrigger
+                    value="price-actions"
+                    className="justify-start text-left px-3 py-2 h-9"
+                  >
+                    <LineChart className="h-4 w-4 mr-2" />
+                    Price Actions
+                  </TabsTrigger>
+                  <TabsTrigger
                     value="ai"
                     className="justify-start text-left px-3 py-2 h-9"
                   >
@@ -258,32 +316,6 @@ export default function SettingsPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-medium">Aparência</h3>
-                    <div className="grid gap-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <Label htmlFor="theme">Tema Escuro</Label>
-                          <p className="text-sm text-muted-foreground">
-                            Alterne entre o tema claro e escuro
-                          </p>
-                        </div>
-                        <Switch id="theme" />
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <Label htmlFor="animations">Animações</Label>
-                          <p className="text-sm text-muted-foreground">
-                            Habilitar animações na interface
-                          </p>
-                        </div>
-                        <Switch id="animations" defaultChecked />
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <Separator />
-                  
                   <div className="space-y-4">
                     <h3 className="text-lg font-medium">Comportamento</h3>
                     <div className="grid gap-4">
@@ -441,6 +473,83 @@ export default function SettingsPage() {
                       </div>
                       <Button onClick={addIndicator} className="w-full">
                         Adicionar Indicador
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  <Button>Salvar Alterações</Button>
+                </CardContent>
+              </TabsContent>
+              
+              <TabsContent value="price-actions" className="mt-0">
+                <CardHeader>
+                  <CardTitle>Configurações de Price Actions</CardTitle>
+                  <CardDescription>
+                    Gerencie as análises de price action disponíveis para suas estratégias.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium">Price Actions Disponíveis</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Habilite ou desabilite análises de price action.
+                    </p>
+                    
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {priceActions.map((priceAction) => (
+                        <div
+                          key={priceAction.id}
+                          className="flex items-center justify-between p-3 border rounded-lg"
+                        >
+                          <div>
+                            <p className="font-medium">{priceAction.name}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {priceAction.description}
+                            </p>
+                          </div>
+                          <Switch
+                            checked={priceAction.enabled}
+                            onCheckedChange={() => togglePriceAction(priceAction.id)}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <Separator />
+                  
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium">Adicionar Price Action Personalizado</h3>
+                    <div className="grid gap-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="pa-name">Nome do Price Action</Label>
+                          <Input
+                            id="pa-name"
+                            value={newPriceAction.name}
+                            onChange={(e) =>
+                              setNewPriceAction({ ...newPriceAction, name: e.target.value })
+                            }
+                            placeholder="Ex: Harmonic Patterns"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="pa-description">Descrição</Label>
+                          <Input
+                            id="pa-description"
+                            value={newPriceAction.description}
+                            onChange={(e) =>
+                              setNewPriceAction({
+                                ...newPriceAction,
+                                description: e.target.value,
+                              })
+                            }
+                            placeholder="Breve descrição do price action"
+                          />
+                        </div>
+                      </div>
+                      <Button onClick={addPriceAction} className="w-full">
+                        Adicionar Price Action
                       </Button>
                     </div>
                   </div>
