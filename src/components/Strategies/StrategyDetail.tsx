@@ -1,4 +1,3 @@
-
 import { Strategy } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -86,7 +85,7 @@ Alertar sobre possíveis divergências e pontos de entrada/saída.`;
     const diffDays = Math.floor(diffHours / 24);
     return `${diffDays}d atrás`;
   };
-
+  
   return (
     <div className="space-y-4">
       <Card>

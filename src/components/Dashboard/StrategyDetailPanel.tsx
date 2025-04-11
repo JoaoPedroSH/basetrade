@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Strategy } from "@/lib/types";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
@@ -9,6 +8,7 @@ import { StrategyDetail } from "@/components/Strategies/StrategyDetail";
 import { EnhancedTradingChart } from "@/components/Trading/EnhancedTradingChart";
 import { mockBTCChartData } from "@/lib/mock-data";
 import { Button } from "@/components/ui/button";
+import { TechnicalChart } from "@/components/Strategies/TechnicalChart";
 
 interface StrategyDetailPanelProps {
   strategy: Strategy | null;
@@ -79,6 +79,7 @@ export function StrategyDetailPanel({
                   <StrategyDetail 
                     strategy={strategy}
                     onSimulateAnalysis={onSimulateAnalysis}
+                    onViewTechnicalChart={() => setActiveTab('chart')}
                   />
                 </TabsContent>
                 
@@ -88,13 +89,7 @@ export function StrategyDetailPanel({
                       <CardTitle className="text-base">Gráfico da Estratégia</CardTitle>
                     </CardHeader>
                     <CardContent className="p-2 sm:p-4 overflow-hidden">
-                      <EnhancedTradingChart 
-                        data={mockBTCChartData} 
-                        symbol={strategy.assets[0] || "BTCUSDT"} 
-                        name={`${strategy.assets[0]} / USDT`} 
-                        strategy={strategy}
-                        onTimeframeChange={(tf) => console.log(`Timeframe changed to ${tf}`)}
-                      />
+                      <TechnicalChart strategy={strategy} />
                     </CardContent>
                   </Card>
                 </TabsContent>
@@ -212,5 +207,4 @@ function StrategyActionButtons({ strategy }: { strategy: Strategy }) {
   );
 }
 
-// Adicione o import faltante
 import { Trash, Edit } from "lucide-react";
