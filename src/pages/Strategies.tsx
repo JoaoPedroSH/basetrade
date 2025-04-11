@@ -10,6 +10,7 @@ import { CreateStrategyModal } from '@/components/Modals/CreateStrategyModal';
 import { StrategyDetail } from '@/components/Strategies/StrategyDetail';
 import { EnhancedTradingChart } from '@/components/Trading/EnhancedTradingChart';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TechnicalChart } from '@/components/Strategies/TechnicalChart';
 
 const Strategies = () => {
   const [strategies, setStrategies] = useState<Strategy[]>(mockStrategies);
@@ -65,6 +66,7 @@ const Strategies = () => {
                   <TabsList className="w-full">
                     <TabsTrigger value="details" className="flex-1">Detalhes</TabsTrigger>
                     <TabsTrigger value="chart" className="flex-1">Gráfico</TabsTrigger>
+                    <TabsTrigger value="technical" className="flex-1">Análise Técnica</TabsTrigger>
                     <TabsTrigger value="ai" className="flex-1">Análise IA</TabsTrigger>
                   </TabsList>
                   
@@ -79,6 +81,10 @@ const Strategies = () => {
                       name={`${selectedStrategy.assets[0]} / USDT`} 
                       onTimeframeChange={(tf) => console.log(`Timeframe changed to ${tf}`)}
                     />
+                  </TabsContent>
+                  
+                  <TabsContent value="technical">
+                    <TechnicalChart strategy={selectedStrategy} />
                   </TabsContent>
                   
                   <TabsContent value="ai">

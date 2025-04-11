@@ -13,9 +13,10 @@ import { cn } from '@/lib/utils';
 interface StrategyDetailProps {
   strategy: Strategy;
   onSimulateAnalysis?: () => void;
+  onViewTechnicalChart?: () => void;
 }
 
-export function StrategyDetail({ strategy, onSimulateAnalysis }: StrategyDetailProps) {
+export function StrategyDetail({ strategy, onSimulateAnalysis, onViewTechnicalChart }: StrategyDetailProps) {
   const [isTradeModalOpen, setIsTradeModalOpen] = useState(false);
   const [aiInsights] = useState([
     {
@@ -149,6 +150,17 @@ Alertar sobre possíveis divergências e pontos de entrada/saída.`;
                 className="w-full"
               >
                 Simular Nova Análise (Demo)
+              </Button>
+            )}
+            
+            {onViewTechnicalChart && (
+              <Button
+                onClick={onViewTechnicalChart}
+                variant="outline"
+                className="w-full flex gap-2 items-center"
+              >
+                <LineChart className="h-4 w-4" />
+                Ver Análise Técnica
               </Button>
             )}
             
