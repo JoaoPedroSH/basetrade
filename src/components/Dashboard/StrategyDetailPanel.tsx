@@ -3,12 +3,11 @@ import { Strategy } from "@/lib/types";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Brain, LineChart, BarChart, BrainCircuit } from "lucide-react";
+import { LineChart, BarChart } from "lucide-react";
 import { StrategyDetail } from "@/components/Strategies/StrategyDetail";
-import { EnhancedTradingChart } from "@/components/Trading/EnhancedTradingChart";
-import { mockBTCChartData } from "@/lib/mock-data";
-import { Button } from "@/components/ui/button";
-import { TechnicalChart } from "@/components/Strategies/TechnicalChart";
+import { StrategyEmptyState } from "./StrategyEmptyState";
+import { StrategyDataContent } from "./StrategyDataContent";
+import { StrategyChartContent } from "./StrategyChartContent";
 
 interface StrategyDetailPanelProps {
   strategy: Strategy | null;
@@ -24,20 +23,7 @@ export function StrategyDetailPanel({
   const [activeTab, setActiveTab] = useState('ai-analysis');
 
   if (!strategy) {
-    return (
-      <div className="flex h-full items-center justify-center rounded-lg border p-8 text-center">
-        <div className="mx-auto flex max-w-[420px] flex-col items-center justify-center text-center">
-          <BrainCircuit className="h-10 w-10 text-muted-foreground mb-4" />
-          <h3 className="text-lg font-semibold">Nenhuma estratégia selecionada</h3>
-          <p className="text-sm text-muted-foreground mt-2 mb-4">
-            Selecione uma estratégia para visualizar seus detalhes, insights da IA e performance.
-          </p>
-          <Button onClick={onOpenCreateModal}>
-            Criar Nova Estratégia
-          </Button>
-        </div>
-      </div>
-    );
+    return <StrategyEmptyState onOpenCreateModal={onOpenCreateModal} />;
   }
 
   return (
@@ -84,14 +70,7 @@ export function StrategyDetailPanel({
                 </TabsContent>
                 
                 <TabsContent value="chart">
-                  <Card>
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-base">Gráfico da Estratégia</CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-2 sm:p-4 overflow-hidden">
-                      <TechnicalChart strategy={strategy} />
-                    </CardContent>
-                  </Card>
+                  <StrategyChartContent strategy={strategy} />
                 </TabsContent>
                 
                 <TabsContent value="strategy-data">
@@ -106,105 +85,4 @@ export function StrategyDetailPanel({
   );
 }
 
-function StrategyDataContent({ strategy }: { strategy: Strategy }) {
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">Parâmetros da Estratégia</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">Descrição</h4>
-              <p className="text-sm text-muted-foreground">{strategy.description}</p>
-            </div>
-            
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">Timeframe</h4>
-              <p className="text-sm">{strategy.timeframe}</p>
-            </div>
-            
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">Porcentagem de Risco</h4>
-              <p className="text-sm">{strategy.riskPercentage}%</p>
-            </div>
-            
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">Stop Loss</h4>
-              <p className="text-sm">{strategy.stopLossPercentage}%</p>
-            </div>
-            
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">Take Profit</h4>
-              <p className="text-sm">{strategy.takeProfitPercentage}%</p>
-            </div>
-            
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">Data de Criação</h4>
-              <p className="text-sm">{new Date(strategy.createdAt).toLocaleDateString()}</p>
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <h4 className="text-sm font-medium">Ativos</h4>
-            <div className="flex flex-wrap gap-2">
-              {strategy.assets.map((asset) => (
-                <Badge key={asset}>{asset}</Badge>
-              ))}
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <h4 className="text-sm font-medium">Indicadores</h4>
-            <div className="flex flex-wrap gap-2">
-              {strategy.indicators.map((indicator) => (
-                <Badge key={indicator.id} variant="outline">{indicator.type}</Badge>
-              ))}
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <h4 className="text-sm font-medium">Condições de Entrada</h4>
-            <p className="text-sm text-muted-foreground">{strategy.entryConditions}</p>
-          </div>
-          
-          <div className="space-y-2">
-            <h4 className="text-sm font-medium">Condições de Saída</h4>
-            <p className="text-sm text-muted-foreground">{strategy.exitConditions}</p>
-          </div>
-          
-          <StrategyActionButtons strategy={strategy} />
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function StrategyActionButtons({ strategy }: { strategy: Strategy }) {
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-
-  return (
-    <div className="flex flex-wrap gap-2 pt-4">
-      <Button
-        variant="outline"
-        className="flex gap-2 items-center"
-        onClick={() => setIsEditModalOpen(true)}
-      >
-        <Edit className="h-4 w-4" />
-        Editar Estratégia
-      </Button>
-      <Button
-        variant="destructive"
-        onClick={() => setIsDeleteDialogOpen(true)}
-        className="flex gap-2 items-center"
-      >
-        <Trash className="h-4 w-4" />
-        Deletar Estratégia
-      </Button>
-    </div>
-  );
-}
-
-import { Trash, Edit } from "lucide-react";
+import { Brain } from "lucide-react";
