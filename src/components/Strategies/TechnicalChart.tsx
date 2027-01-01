@@ -5,6 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Strategy } from '@/lib/types';
 import { mockBTCChartData } from '@/lib/mock-data';
 
+// Support both ESM and CommonJS interop exports of react-plotly.js.
+const PlotComponent = typeof Plot === 'function'
+  ? Plot
+  : (Plot as unknown as { default: typeof Plot }).default;
+
 interface TechnicalChartProps {
   strategy: Strategy;
 }
@@ -161,7 +166,7 @@ export function TechnicalChart({ strategy }: TechnicalChartProps) {
         <CardTitle className="text-base">Análise Técnica</CardTitle>
       </CardHeader>
       <CardContent className="p-1 h-[500px]">
-        <Plot
+        <PlotComponent
           data={data}
           layout={layout}
           config={config}
